@@ -25,3 +25,22 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# NESATECH: jangan unggah rahasia, database, unggahan, cadangan
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+*.bak
+*.bak-*
+*.orig
+*.key
+*.pem
+/database/database.sqlite
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/bootstrap/cache/*.php

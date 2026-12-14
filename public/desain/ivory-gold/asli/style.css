@@ -1,0 +1,362 @@
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+}
+:root {
+    --ivory: #f8f5ef;
+    --cream: #eee7db;
+    --gold: #b59662;
+    --dark-gold: #8d7045;
+    --brown: #514538;
+    --text: #5e574e;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: var(--ivory);
+    color: var(--text);
+    line-height: 1.7;
+}
+h1,
+h2,
+h3,
+.navbar-brand {
+    font-family: "Cormorant Garamond", serif;
+}
+
+.section-padding {
+    padding: 5rem 1.25rem;
+}
+.eyebrow {
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.25rem;
+    margin-bottom: 1rem;
+}
+.section-title {
+    color: var(--brown);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+}
+.muted {
+    color: #81776b;
+    font-size: 0.9rem;
+}
+
+.opening {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 2rem;
+    color: white;
+
+    background:
+        linear-gradient(160deg, #261f18 0%, #514538 55%, #8d7045 100%) center / cover;
+}
+.opening-card {
+    width: 100%;
+    max-width: 40rem;
+    padding: 3rem 1.5rem;
+    border: 1px solid #d7b77d;
+    background: #28201840;
+    animation: fadeUp 1s ease;
+}
+.opening h1,
+.hero h1 {
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 1.1;
+}
+.opening h1 span,
+.hero h1 span,
+.footer h2 span {
+    color: #d7b77d;
+    font-style: italic;
+}
+.opening hr {
+    width: 5rem;
+    margin: 1.5rem auto;
+    border-color: #d7b77d;
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: white;
+    border: 1px solid var(--gold);
+    padding: 0.8rem 1.5rem;
+    transition: 0.25s;
+}
+.btn-gold:hover {
+    background: var(--dark-gold);
+    border-color: var(--dark-gold);
+    color: white;
+    transform: translateY(-2px);
+}
+.btn-outline-gold {
+    border: 1px solid var(--gold);
+    color: var(--dark-gold);
+    padding: 0.7rem 1.3rem;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-outline-gold:hover {
+    background: var(--gold);
+    color: white;
+}
+
+.navbar-custom {
+    background: #f8f5eff2;
+    box-shadow: 0 3px 15px #00000012;
+}
+.navbar-brand {
+    color: var(--dark-gold);
+    font-size: 2rem;
+}
+.nav-link {
+    font-size: 0.85rem;
+    color: var(--brown);
+}
+.nav-link:hover {
+    color: var(--gold);
+}
+
+.hero {
+    min-height: 90vh;
+    min-height: 90dvh;
+    position: relative;
+    color: white;
+
+    background:
+        linear-gradient(160deg, #261f18 0%, #514538 55%, #8d7045 100%) center / cover;
+}
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: #261f187d;
+}
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+.hero-text {
+    max-width: 32rem;
+}
+.ornament {
+    color: #d7b77d;
+    font-size: 1.8rem;
+    margin: 1.5rem 0;
+}
+.tanggal {
+    letter-spacing: 0.3rem;
+}
+
+.quote h2 {
+    max-width: 52rem;
+    margin: 0 auto 1.5rem;
+    color: var(--brown);
+    font-size: clamp(1.7rem, 4vw, 2.7rem);
+    font-style: italic;
+}
+
+.couple-section,
+.event-section,
+.rsvp-section {
+    background: var(--cream);
+}
+.couple-photo {
+    width: 15rem;
+    height: 18rem;
+    object-fit: cover;
+    border: 1px solid var(--gold);
+    border-radius: 10rem 10rem 0 0;
+    padding: 0.35rem;
+}
+.couple-section h3 {
+    margin-top: 1rem;
+    color: var(--brown);
+    font-size: 2rem;
+}
+.ampersand {
+    font: 3.5rem "Cormorant Garamond", serif;
+    color: var(--gold);
+}
+
+.countdown-section {
+    background: var(--brown);
+    color: white;
+}
+.countdown-box {
+    width: 6rem;
+    padding: 1rem 0.5rem;
+    border: 1px solid var(--gold);
+}
+.countdown-box span {
+    display: block;
+    color: #e2c48f;
+    font: 2.5rem "Cormorant Garamond", serif;
+}
+.countdown-box small {
+    font-size: 0.75rem;
+}
+#pesanCountdown {
+    color: #e2c48f;
+}
+
+.story-list {
+    max-width: 45rem;
+}
+.story-card {
+    margin-bottom: 1.25rem;
+    padding: 1.5rem;
+    border-left: 3px solid var(--gold);
+    background: white;
+}
+.story-card span {
+    color: var(--dark-gold);
+    letter-spacing: 0.15rem;
+    font-size: 0.85rem;
+}
+.story-card h3,
+.event-card h3 {
+    color: var(--brown);
+    font-size: 2rem;
+}
+.story-card p,
+.event-card p {
+    font-size: 0.9rem;
+}
+
+.event-card {
+    padding: 2rem 1.5rem;
+    background: var(--ivory);
+    border: 1px solid #b5966280;
+    transition: 0.25s;
+}
+.event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px #00000012;
+}
+.event-card hr {
+    width: 5rem;
+    margin: 1.5rem auto;
+    border-color: var(--gold);
+}
+
+.gallery-photo {
+    width: 100%;
+    height: 19rem;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+.gallery-photo:hover {
+    transform: scale(1.03);
+}
+
+.form-wrapper {
+    max-width: 38rem;
+    padding: 2rem;
+    background: var(--ivory);
+    border: 1px solid #b5966266;
+}
+.form-control,
+.form-select {
+    border-radius: 0;
+    padding: 0.75rem;
+    font-size: 0.9rem;
+}
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.15rem #b5966226;
+}
+
+.wishes-list {
+    max-width: 45rem;
+}
+.wish-card {
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--gold);
+    background: white;
+    overflow-wrap: anywhere;
+}
+.wish-card h3 {
+    font-size: 1.5rem;
+    color: var(--brown);
+}
+.wish-card p {
+    margin-bottom: 0.25rem;
+}
+
+.footer {
+    background: var(--brown);
+    color: var(--cream);
+}
+.footer h2 {
+    font-size: 2.8rem;
+}
+.footer hr {
+    width: 5rem;
+    margin: 1.5rem auto;
+    border-color: var(--gold);
+}
+
+.music-button {
+    position: fixed;
+    z-index: 1000;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    font-size: 1.4rem;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 767px) {
+    .section-padding {
+        padding: 3.5rem 1rem;
+    }
+    .gallery-photo {
+        height: 13rem;
+    }
+    .form-wrapper {
+        padding: 1.25rem;
+    }
+    .countdown-box {
+        width: 4.5rem;
+    }
+    .countdown-box span {
+        font-size: 1.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    } 
+}
+/* NESATECH: placeholder netral pengganti foto contoh */
+.couple-initial{display:flex;align-items:center;justify-content:center;margin:0 auto;background:linear-gradient(160deg,var(--cream),#d7b77d);color:var(--dark-gold);font-family:"Cormorant Garamond",serif;font-size:5rem}
+.gallery-placeholder{width:100%;height:19rem;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--cream),#d7b77d);color:var(--dark-gold);font-size:3rem}
+@media (max-width:767px){.gallery-placeholder{height:13rem}}
+.rek-nomor{font-size:1.6rem;font-weight:600;color:var(--brown);letter-spacing:1px}

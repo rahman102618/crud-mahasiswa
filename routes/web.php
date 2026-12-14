@@ -1,50 +1,118 @@
-
 <?php
 
+use App\Http\Controllers\AkunController;
+use App\Http\Controllers\OtpController;
+use App\Http\Controllers\PortalController;
+use App\Http\Controllers\MediaController;
+use App\Http\Controllers\AsistenController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\EditorController;
+use App\Http\Controllers\GaleriController;
+use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\KlaimController;
+use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\PesananController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SandiController;
+use App\Http\Controllers\UndanganController;
 use Illuminate\Support\Facades\Route;
 
 /*
-|--------------------------------------------------------------------------
-| NESATECH - PUBLIC WEBSITE
-|--------------------------------------------------------------------------
+| Middleware web Aman = signature semua mutasi web, kecuali webhook Midtrans.
+| Daftar lengkap endpoint: README.md bagian "Endpoint".
 */
 
-// Landing Page Public
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+// ── Publik ───────────────────────────────────────────────────────────────
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::view('/kebijakan-privasi', 'publik.privasi')->name('privasi');
+Route::get('/ulasan/{review}/foto', [BerandaController::class, 'avatar'])->name('review.avatar');
+Route::get('/tema', [BerandaController::class, 'katalog'])->name('tema.index');
+Route::get('/tema/{template}', [UndanganController::class, 'contoh'])->name('tema.contoh');
 
-// Login
-Route::get('/login', function () {
-    return view('public.login');
-})->name('login');
+Route::get('/undangan/{undangan}', [UndanganController::class, 'tampil'])->name('undangan.tampil');
+Route::get('/undangan/{undangan}/media/{jenis}', [MediaController::class, 'show'])->whereIn('jenis', ['musik','foto_sampul','foto_pria','foto_wanita'])->name('undangan.media');
+Route::get('/undangan/{undangan}/foto/{foto}', [GaleriController::class, 'show'])->name('undangan.foto');
+Route::post('/undangan/{undangan}/rsvp/{kode}', [UndanganController::class, 'rsvp'])->middleware(['throttle:12,1'])->name('undangan.rsvp');
+Route::post('/undangan/{undangan}/amplop/{kode}', [UndanganController::class, 'amplop'])->middleware(['throttle:6,1'])->name('undangan.amplop');
 
-// Register
-Route::get('/register', function () {
-    return view('public.register');
-})->name('register');
+Route::post('/asisten', [AsistenController::class, 'tanya'])->middleware(['throttle:10,1'])->name('asisten');
+Route::post('/midtrans/notifikasi', [PembayaranController::class, 'notifikasi'])->name('midtrans.notifikasi');
 
-// Katalog Template
-Route::get('/template', function () {
-    return view('public.katalog');
-})->name('template.index');
-
-
-/*
-|--------------------------------------------------------------------------
-| NESATECH - ADMIN DASHBOARD
-|--------------------------------------------------------------------------
-*/
-
-require __DIR__ . '/nesatech-admin.php';
-
-
-/*
-|--------------------------------------------------------------------------
-| TES SERVER SEMENTARA
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/cek-nesatech', function () {
-    return 'BERHASIL - SERVER MEMBACA PROJECT NESATECH';
+// ── Tamu (belum login) ───────────────────────────────────────────────────
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'formMasuk'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'masuk'])->middleware(['throttle:6,1'])->name('masuk');
+    Route::get('/daftar', [AuthController::class, 'formDaftar'])->name('daftar');
+    Route::post('/daftar', [AuthController::class, 'daftar'])->middleware(['throttle:5,1'])->name('daftar.proses');
+    Route::get('/lupa-sandi', [SandiController::class, 'formLupa'])->name('sandi.lupa');
+    Route::post('/lupa-sandi', [SandiController::class, 'kirim'])->middleware(['throttle:4,1'])->name('sandi.kirim');
+    Route::get('/lupa-sandi/terkirim', [SandiController::class, 'terkirim'])->name('sandi.terkirim');
+    Route::get('/lupa-sandi/gagal', [SandiController::class, 'gagal'])->name('sandi.gagal');
+    Route::get('/reset-sandi/{token}', [SandiController::class, 'formReset'])->name('password.reset');
+    Route::post('/reset-sandi', [SandiController::class, 'reset'])->middleware(['throttle:6,1'])->name('sandi.reset');
+    Route::get('/auth/google', [GoogleController::class, 'redirect'])->middleware('throttle:10,1')->name('google');
+    Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:10,1')->name('google.callback');
+    Route::get('/auth/google/lengkapi', [GoogleController::class, 'lengkapi'])->name('google.lengkapi');
+    Route::post('/auth/google/lengkapi', [GoogleController::class, 'lengkapiSimpan'])->middleware('throttle:10,1')->name('google.lengkapi.simpan');
 });
+
+// ── Sudah login ──────────────────────────────────────────────────────────
+Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'keluar'])->name('keluar');
+    Route::get('/email/verifikasi/{id}/{hash}', [AkunController::class, 'verifikasi'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::get('/pembayaran/{pembayaran}/bukti', [PembayaranController::class, 'bukti'])->name('pembayaran.bukti');
+
+    Route::get('/verifikasi-email', [OtpController::class, 'form'])->name('otp.form');
+    Route::post('/verifikasi-email', [OtpController::class, 'verifikasi'])->middleware('throttle:10,1')->name('otp.verifikasi');
+    Route::post('/verifikasi-email/kirim', [OtpController::class, 'kirim'])->middleware('throttle:5,10')->name('otp.kirim');
+
+    // ── Pelanggan ────────────────────────────────────────────────────────
+    Route::middleware('customer')->group(function () {
+        Route::get('/akun', [AkunController::class, 'index'])->name('akun.index');
+        Route::get('/akun/pengaturan', [AkunController::class, 'pengaturan'])->name('akun.pengaturan');
+        Route::get('/akun/foto-profil', [AkunController::class, 'avatar'])->name('akun.avatar');
+        Route::post('/akun/foto-profil', [AkunController::class, 'avatarSimpan'])->middleware('throttle:6,1')->name('akun.avatar.simpan');
+        Route::delete('/akun/foto-profil', [AkunController::class, 'avatarHapus'])->name('akun.avatar.hapus');
+        Route::put('/akun/profil', [AkunController::class, 'profil'])->name('akun.profil');
+        Route::put('/akun/sandi', [AkunController::class, 'sandi'])->middleware(['throttle:6,1'])->name('akun.sandi');
+        Route::post('/akun/verifikasi-email', [AkunController::class, 'kirimVerifikasi'])->middleware('throttle:3,1')->name('akun.verifikasi');
+
+        Route::post('/pesan/{template}', [PesananController::class, 'buat'])->middleware(['throttle:10,1'])->name('pesanan.buat');
+        Route::post('/klaim-gratis', [KlaimController::class, 'klaim'])->middleware(['throttle:5,1'])->name('klaim');
+
+        Route::prefix('/akun/pesanan/{pesanan}')->group(function () {
+            Route::get('/', [PesananController::class, 'show'])->name('pesanan.show');
+            Route::post('/batal', [PesananController::class, 'batal'])->middleware('throttle:6,1')->name('pesanan.batal');
+            Route::post('/bukti', [PembayaranController::class, 'store'])->middleware('throttle:6,1')->name('pembayaran.store');
+            Route::post('/midtrans', [PembayaranController::class, 'midtransToken'])->middleware('throttle:6,1')->name('pembayaran.midtrans');
+            Route::post('/midtrans/cek', [PembayaranController::class, 'midtransCek'])->middleware('throttle:30,1')->name('pembayaran.midtrans.cek');
+            Route::post('/review', [ReviewController::class, 'store'])->middleware('throttle:6,1')->name('review.store');
+            Route::delete('/review', [ReviewController::class, 'destroy'])->middleware('throttle:6,1')->name('review.hapus');
+        });
+
+        Route::prefix('/akun/undangan/{pesanan}')->name('editor')->group(function () {
+            Route::get('/', [EditorController::class, 'edit']);
+            Route::put('/', [EditorController::class, 'simpan'])->name('.simpan');
+            Route::post('/acara', [EditorController::class, 'acaraTambah'])->middleware('throttle:10,1')->name('.acara');
+            Route::delete('/acara/{acara}', [EditorController::class, 'acaraHapus'])->name('.acara.hapus');
+            Route::put('/publikasi', [EditorController::class, 'publikasi'])->name('.publikasi');
+            Route::get('/portal', [PortalController::class, 'index'])->name('.portal');
+            Route::post('/portal/tamu', [PortalController::class, 'tambah'])->middleware('throttle:12,1')->name('.portal.tambah');
+            Route::put('/portal/pesan', [PortalController::class, 'pesan'])->name('.portal.pesan');
+            Route::put('/portal/tamu/{tamu}', [PortalController::class, 'status'])->name('.portal.status');
+            Route::get('/portal/export', [PortalController::class, 'export'])->name('.portal.export');
+            Route::post('/media/{jenis}', [MediaController::class, 'store'])->whereIn('jenis', ['musik','foto_sampul','foto_pria','foto_wanita'])->middleware('throttle:10,1')->name('.media');
+            Route::delete('/media/{jenis}', [MediaController::class, 'destroy'])->whereIn('jenis', ['musik','foto_sampul','foto_pria','foto_wanita'])->name('.media.hapus');
+            Route::get('/pratinjau', [EditorController::class, 'pratinjau'])->name('.pratinjau');
+            Route::post('/foto', [GaleriController::class, 'store'])->middleware('throttle:12,1')->name('.foto');
+            Route::delete('/foto/{foto}', [GaleriController::class, 'destroy'])->name('.foto.hapus');
+            Route::post('/tamu', [EditorController::class, 'tamuTambah'])->middleware('throttle:30,1')->name('.tamu');
+            Route::delete('/tamu/{tamu}', [EditorController::class, 'tamuHapus'])->name('.tamu.hapus');
+            Route::post('/rekening', [EditorController::class, 'rekeningTambah'])->name('.rekening');
+            Route::delete('/rekening/{rekening}', [EditorController::class, 'rekeningHapus'])->name('.rekening.hapus');
+        });
+    });
+});
+
+require __DIR__ . '/admin.php';

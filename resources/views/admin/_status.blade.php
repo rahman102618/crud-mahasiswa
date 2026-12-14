@@ -1,0 +1,2 @@
+@php $peta = ['lunas' => ['hijau', 'Lunas'], 'diterima' => ['hijau', 'Diterima'], 'aktif' => ['hijau', 'Aktif'], 'pending' => ['kuning', 'Menunggu'], 'menunggu' => ['kuning', 'Diperiksa'], 'segera' => ['biru', 'Segera hadir'], 'draft' => ['abu', 'Draft'], 'dibatalkan' => ['merah', 'Batal'], 'ditolak' => ['merah', 'Ditolak']]; [$w, $l] = $peta[$s] ?? ['abu', ucfirst($s)]; @endphp
+<span class="pil pil-{{ $w }}">{{ $l }}</span>

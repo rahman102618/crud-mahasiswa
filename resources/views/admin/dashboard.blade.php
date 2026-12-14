@@ -1,434 +1,139 @@
-
 @extends('layouts.admin')
+@section('judul', 'Dashboard Admin')
+@section('isi')
+@php
+    $maks = max(1, $grafik->max('total'));
+    $lebarBar = 100 / 30;
+    $maksSpark = max(1, $sparkPesanan->max());
+    $titik = $sparkPesanan->values()->map(fn ($v, $i) => round($i * (120 / 13), 1) . ',' . round(30 - ($v / $maksSpark) * 26, 1))->join(' ');
+    $totalStatus = max(1, $status->sum());
+    $warnaStatus = ['lunas' => 'var(--hijau)', 'pending' => 'var(--kuning)', 'dibatalkan' => 'var(--merah)'];
+    $totalRsvp = max(1, $rsvp->sum());
+    $keliling = 2 * M_PI * 38;
+@endphp
 
-@section('title', 'Dashboard Statistik')
-
-@section('content')
-
-<!-- JUDUL HALAMAN -->
-<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
-
+<div class="halaman-kepala">
     <div>
-        <h3 class="page-title">
-            Dashboard Statistik
-        </h3>
-
-        <p class="page-subtitle">
-            Kelola bisnis undangan digital NESATECH
-            dalam satu workspace.
-        </p>
+        <h1>Ringkasan toko</h1>
+        <p class="redup">Data per {{ now()->translatedFormat('d M Y, H:i') }} WIB</p>
     </div>
-
-    <span class="btn-date-filter mt-1">
-        <i class="bi bi-calendar3"></i>
-        1 – 30 November 2026
-    </span>
-
+    <div class="aksi-kepala">
+        <a class="tbl tbl-garis" href="{{ route('admin.laporan') }}">@ikon('grafik') Laporan</a>
+        <a class="tbl" href="{{ route('admin.tema.create') }}">@ikon('plus') Tema baru</a>
+    </div>
 </div>
 
+<section class="kpi">
+    <div class="kpi-sel">
+        <span class="kpi-label">Pendapatan</span>
+        <strong class="kpi-angka">@rupiah($kpi['pendapatan'])</strong>
+        <span class="kpi-sub">@rupiah($kpi['pendapatan30']) · 30 hari</span>
+    </div>
+    <div class="kpi-sel">
+        <span class="kpi-label">Pesanan</span>
+        <strong class="kpi-angka">{{ number_format($kpi['pesanan'], 0, ',', '.') }}</strong>
+        <span class="kpi-sub"><b class="kuning">{{ $kpi['pending'] }}</b> menunggu bayar</span>
+        <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ $titik }}"/></svg>
+    </div>
+    <div class="kpi-sel">
+        <span class="kpi-label">Pelanggan</span>
+        <strong class="kpi-angka">{{ number_format($kpi['pelanggan'], 0, ',', '.') }}</strong>
+        <span class="kpi-sub"><b class="hijau">+{{ $kpi['pelangganBaru'] }}</b> minggu ini</span>
+    </div>
+    <div class="kpi-sel">
+        <span class="kpi-label">Klaim UNESA</span>
+        <strong class="kpi-angka">{{ $kpi['klaim'] }}</strong>
+        <span class="kpi-sub">{{ $kpi['terbit'] }} undangan terbit</span>
+    </div>
+</section>
 
-<!-- KARTU STATISTIK -->
-<div class="row g-3 mb-4">
-
-    <!-- TOTAL PENDAPATAN -->
-    <div class="col-xl-3 col-md-6">
-
-        <div class="stat-card stat-card-blue h-100">
-
-            <div class="stat-label">
-                Total pendapatan
-            </div>
-
-            <div class="stat-value">
-                Rp24,85 jt
-            </div>
-
-            <span class="stat-trend">
-                ↗ 18,6% dibanding bulan lalu
-            </span>
-
+<div class="grid-dash">
+    <section class="kartu kartu-grafik">
+        <div class="kartu-kepala">
+            <h2>Pendapatan 30 hari</h2>
+            <span class="mono">@rupiah($kpi['pendapatan30'])</span>
         </div>
-
-    </div>
-
-
-    <!-- TOTAL PESANAN -->
-    <div class="col-xl-3 col-md-6">
-
-        <div class="stat-card stat-card-emerald h-100">
-
-            <div class="stat-label">
-                Total pesanan
+        <div class="grafik" role="img" aria-label="Grafik pendapatan harian 30 hari terakhir">
+            <div class="grafik-sumbu"><span>@rupiah($maks)</span><span>@rupiah($maks / 2)</span><span>0</span></div>
+            <div class="grafik-bar">
+                @foreach($grafik as $g)
+                    <div class="bar {{ $g['tgl']->isToday() ? 'bar-hari-ini' : '' }}" style="--h: {{ $g['total'] ? max(2, round($g['total'] / $maks * 100, 1)) : 0 }}%; --i: {{ $loop->index }}">
+                        <span class="bar-tip">{{ $g['tgl']->translatedFormat('d M') }} · @rupiah($g['total'])</span>
+                    </div>
+                @endforeach
             </div>
-
-            <div class="stat-value">
-                326
-            </div>
-
-            <span class="stat-trend">
-                ↗ 12,4% dibanding bulan lalu
-            </span>
-
+            <div class="grafik-x mono"><span>{{ $grafik->first()['tgl']->translatedFormat('d M') }}</span><span>{{ $grafik[14]['tgl']->translatedFormat('d M') }}</span><span>Hari ini</span></div>
         </div>
+    </section>
 
-    </div>
-
-
-    <!-- TEMPLATE AKTIF -->
-    <div class="col-xl-3 col-md-6">
-
-        <div class="stat-card stat-card-purple h-100">
-
-            <div class="stat-label">
-                Template aktif
-            </div>
-
-            <div class="stat-value">
-                42
-            </div>
-
-            <span class="stat-trend">
-                6 template baru bulan ini
-            </span>
-
+    <section class="kartu">
+        <div class="kartu-kepala"><h2>Status pesanan</h2><span class="mono">{{ $status->sum() }} total</span></div>
+        <div class="bar-tumpuk">
+            @foreach(['lunas', 'pending', 'dibatalkan'] as $s)
+                @if($status[$s] ?? 0)<i style="width: {{ ($status[$s] / $totalStatus) * 100 }}%; background: {{ $warnaStatus[$s] }}"></i>@endif
+            @endforeach
         </div>
-
-    </div>
-
-
-    <!-- TOTAL PENGGUNA -->
-    <div class="col-xl-3 col-md-6">
-
-        <div class="stat-card stat-card-pink h-100">
-
-            <div class="stat-label">
-                Total pengguna
-            </div>
-
-            <div class="stat-value">
-                1.248
-            </div>
-
-            <span class="stat-trend">
-                ↗ 8,2% dibanding bulan lalu
-            </span>
-
+        <ul class="legenda">
+            @foreach(['lunas' => 'Lunas', 'pending' => 'Menunggu', 'dibatalkan' => 'Batal'] as $s => $l)
+                <li><i style="background: {{ $warnaStatus[$s] }}"></i>{{ $l }}<b>{{ $status[$s] ?? 0 }}</b></li>
+            @endforeach
+        </ul>
+        <div class="pemisah-tipis"></div>
+        <div class="kartu-kepala"><h2>RSVP tamu</h2><span class="mono">{{ $kpi['tamu'] }} tamu</span></div>
+        <div class="cincin-wadah">
+            <svg class="cincin" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="38" class="cincin-dasar"/>
+                @php $offset = 0; @endphp
+                @foreach(['hadir' => 'var(--hijau)', 'ragu' => 'var(--kuning)', 'tidak_hadir' => 'var(--abu-3)'] as $s => $w)
+                    @php $p = ($rsvp[$s] ?? 0) / $totalRsvp * $keliling; @endphp
+                    @if($p > 0)<circle cx="50" cy="50" r="38" stroke="{{ $w }}" stroke-dasharray="{{ $p }} {{ $keliling }}" stroke-dashoffset="{{ -$offset }}" class="cincin-isi"/>@endif
+                    @php $offset += $p; @endphp
+                @endforeach
+            </svg>
+            <div class="cincin-tengah"><strong>{{ $kpi['hadir'] }}</strong><span>orang hadir</span></div>
         </div>
+        <ul class="legenda">
+            <li><i style="background: var(--hijau)"></i>Hadir<b>{{ $rsvp['hadir'] ?? 0 }}</b></li>
+            <li><i style="background: var(--kuning)"></i>Ragu<b>{{ $rsvp['ragu'] ?? 0 }}</b></li>
+            <li><i style="background: var(--abu-3)"></i>Tidak<b>{{ $rsvp['tidak_hadir'] ?? 0 }}</b></li>
+        </ul>
+    </section>
 
-    </div>
-
-</div>
-
-
-<!-- GRAFIK DAN STATUS PESANAN -->
-<div class="row g-3 mb-4">
-
-    <!-- GRAFIK PENDAPATAN -->
-    <div class="col-lg-8">
-
-        <section class="dashboard-card h-100">
-
-            <div>
-                <h4 class="card-title">
-                    Tren pendapatan
-                </h4>
-
-                <p class="card-subtitle">
-                    Total Rp24.850.000
-                    &nbsp;•&nbsp;
-                    +18,6% dari bulan lalu
-                </p>
-            </div>
-
-            <!-- Chart.js -->
-            <div class="chart-wrap">
-
-                <canvas
-                    id="revenueChart"
-                    aria-label="Grafik contoh tren pendapatan November 2026"
-                    role="img">
-                </canvas>
-
-            </div>
-
-            <div class="chart-footer-note">
-                Tanggal November 2026
-                &nbsp;•&nbsp;
-                Pendapatan pesanan lunas
-            </div>
-
-        </section>
-
-    </div>
-
-
-    <!-- STATUS PESANAN -->
-    <div class="col-lg-4">
-
-        <section class="dashboard-card h-100">
-
-            <h4 class="card-title">
-                Status pesanan
-            </h4>
-
-            <div class="status-big-num">
-                326
-            </div>
-
-            <div class="status-big-label">
-                pesanan bulan ini
-            </div>
-
-            <div class="status-list">
-
-                <div class="status-row">
-
-                    <span class="status-label">
-                        Lunas
-                    </span>
-
-                    <span class="status-val val-blue">
-                        268
-                    </span>
-
+    <section class="kartu kartu-lebar-7">
+        <div class="kartu-kepala"><h2>Antrian verifikasi</h2><a class="tautan" href="{{ route('admin.pembayaran.index') }}">Semua →</a></div>
+        @forelse($antrian as $b)
+            <div class="antri">
+                <div class="antri-info">
+                    <strong>{{ $b->pesanan->pengguna->nama }}</strong>
+                    <span class="mono">{{ $b->pesanan->kode_pesanan }} · {{ strtoupper(str_replace('_', ' ', $b->metode)) }} · {{ $b->tanggal_bayar->diffForHumans() }}</span>
                 </div>
-
-                <div class="status-row">
-
-                    <span class="status-label">
-                        Pending
-                    </span>
-
-                    <span class="status-val val-amber">
-                        42
-                    </span>
-
-                </div>
-
-                <div class="status-row">
-
-                    <span class="status-label">
-                        Dibatalkan
-                    </span>
-
-                    <span class="status-val val-red">
-                        16
-                    </span>
-
-                </div>
-
+                <strong class="antri-nominal">@rupiah($b->jumlah)</strong>
+                <a class="ikon-tbl" href="{{ route('pembayaran.bukti', $b) }}" target="_blank" title="Lihat bukti">@ikon('mata')</a>
+                <form method="post" action="{{ route('admin.pembayaran.verifikasi', $b) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="diterima"><button class="ikon-tbl ikon-ok" title="Setujui">@ikon('cek')</button></form>
+                <form method="post" action="{{ route('admin.pembayaran.verifikasi', $b) }}" data-konfirmasi="Tolak pembayaran ini?">@csrf @method('PATCH')<input type="hidden" name="status" value="ditolak"><button class="ikon-tbl ikon-tolak" title="Tolak">@ikon('x')</button></form>
             </div>
+        @empty
+            <p class="kosong-kecil">@ikon('cek') Tidak ada bukti yang menunggu.</p>
+        @endforelse
+    </section>
 
-            <a
-                href="{{ route('nesatech.admin', ['page' => 'pesanan']) }}"
-                class="btn-manage-orders">
+    <section class="kartu kartu-lebar-5">
+        <div class="kartu-kepala"><h2>Aktivitas masuk</h2>
+            @if($kpi['gagalLogin'])<span class="pil pil-merah">{{ $kpi['gagalLogin'] }} gagal / 24 jam</span>@else<span class="pil pil-hijau">aman</span>@endif
+        </div>
+        <ul class="log">
+            @forelse($log as $l)
+                <li><i class="{{ $l->berhasil ? 'ok' : 'gagal' }}"></i><span class="log-email">{{ $l->email }}</span><span class="mono">{{ $l->metode }} · {{ $l->ip }}</span><time class="mono">{{ $l->created_at?->diffForHumans(null, true) ?? '—' }}</time></li>
+            @empty
+                <li class="kosong-kecil">Belum ada aktivitas.</li>
+            @endforelse
+        </ul>
+        <a class="tautan" href="{{ route('admin.keamanan.index') }}">Log keamanan →</a>
+    </section>
 
-                Lihat kelola pesanan →
-
-            </a>
-
-        </section>
-
-    </div>
-
+    <section class="kartu kartu-penuh">
+        <div class="kartu-kepala"><h2>Pesanan terbaru</h2><a class="tautan" href="{{ route('admin.pesanan.index') }}">Semua pesanan →</a></div>
+        @include('admin._tabel-pesanan', ['pesanan' => $terbaru])
+    </section>
 </div>
-
-
-<!-- TABEL PESANAN TERBARU -->
-<div class="row g-3">
-
-    <div class="col-12">
-
-        <section class="dashboard-card p-0">
-
-            <!-- HEADER TABEL -->
-            <div class="d-flex align-items-center justify-content-between px-4 pt-4 pb-3 gap-3">
-
-                <h4 class="card-title mb-0">
-                    Pesanan terbaru
-                </h4>
-
-                <a
-                    href="{{ route('nesatech.admin', ['page' => 'pesanan']) }}"
-                    class="text-primary text-decoration-none"
-                    style="font-size: .82rem; font-weight: 600;">
-
-                    Lihat semua →
-
-                </a>
-
-            </div>
-
-
-            <!-- TABEL -->
-            <div class="tbl-wrap">
-
-                <table class="tbl" id="recentOrdersTable">
-
-                    <thead>
-                        <tr>
-                            <th>ID Pesanan</th>
-                            <th>Pelanggan</th>
-                            <th>Template</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <!-- PESANAN 1 -->
-                        <tr>
-
-                            <td>
-                                <span class="link-id">
-                                    #INV-0326
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="txt-name">
-                                    Ardi Pratama
-                                </span>
-                            </td>
-
-                            <td>
-                                Modern Sage
-                            </td>
-
-                            <td>
-                                <span class="txt-price">
-                                    Rp149.000
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="badge-st badge-paid">
-                                    Lunas
-                                </span>
-                            </td>
-
-                            <td>
-                                <a
-                                    href="{{ route('nesatech.admin', ['page' => 'pesanan']) }}"
-                                    class="link-action">
-
-                                    Lihat pesanan →
-
-                                </a>
-                            </td>
-
-                        </tr>
-
-
-                        <!-- PESANAN 2 -->
-                        <tr>
-
-                            <td>
-                                <span class="link-id">
-                                    #INV-0325
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="txt-name">
-                                    Nadia Putri
-                                </span>
-                            </td>
-
-                            <td>
-                                Royal Navy
-                            </td>
-
-                            <td>
-                                <span class="txt-price">
-                                    Rp199.000
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="badge-st badge-pending">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>
-                                <a
-                                    href="{{ route('nesatech.admin', ['page' => 'pesanan']) }}"
-                                    class="link-action">
-
-                                    Lihat pesanan →
-
-                                </a>
-                            </td>
-
-                        </tr>
-
-
-                        <!-- PESANAN 3 -->
-                        <tr>
-
-                            <td>
-                                <span class="link-id">
-                                    #INV-0324
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="txt-name">
-                                    Rizky Aditya
-                                </span>
-                            </td>
-
-                            <td>
-                                Blush Minimal
-                            </td>
-
-                            <td>
-                                <span class="txt-price">
-                                    Rp149.000
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="badge-st badge-paid">
-                                    Lunas
-                                </span>
-                            </td>
-
-                            <td>
-                                <a
-                                    href="{{ route('nesatech.admin', ['page' => 'pesanan']) }}"
-                                    class="link-action">
-
-                                    Lihat pesanan →
-
-                                </a>
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-            <!-- FOOTER TABEL -->
-            <div class="tbl-footer">
-
-                <span class="tbl-info">
-                    Menampilkan 3 contoh dari 326 pesanan demo
-                </span>
-
-            </div>
-
-        </section>
-
-    </div>
-
-</div>
-
 @endsection

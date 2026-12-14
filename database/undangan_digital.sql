@@ -1,0 +1,65 @@
+-- Skema database undangan_digital (NESATECH) — MySQL/MariaDB
+-- Dibuat dari database/migrations/2026_12_07_000000_buat_skema_nesatech.php
+-- Cara utama: php artisan migrate --seed. File ini untuk dokumentasi/impor manual phpMyAdmin.
+
+CREATE DATABASE IF NOT EXISTS undangan_digital CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE undangan_digital;
+
+create table `pengguna` (`id_pengguna` int unsigned not null auto_increment primary key, `nama` varchar(100) not null, `email` varchar(100) not null, `password` varchar(255) not null, `no_hp` text null, `role` enum('admin', 'customer') not null default 'customer', `google_id` varchar(64) null, `email_verified_at` timestamp null, `login_terakhir` timestamp null, `remember_token` varchar(100) null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pengguna` add index `idx_pengguna_role`(`role`);
+alter table `pengguna` add unique `uq_pengguna_email`(`email`);
+alter table `pengguna` add unique `uq_pengguna_google`(`google_id`);
+create table `kategori` (`id_kategori` int unsigned not null auto_increment primary key, `nama_kategori` varchar(50) not null, `deskripsi` varchar(255) null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `kategori` add unique `uq_kategori_nama`(`nama_kategori`);
+create table `template` (`id_template` int unsigned not null auto_increment primary key, `id_kategori` int unsigned not null, `nama_template` varchar(100) not null, `slug` varchar(100) not null, `tema` varchar(30) not null default 'selaras', `gaya` enum('modern', 'elegan', 'romantis') not null default 'modern', `warna` enum('sage', 'navy', 'blush', 'beige') not null default 'sage', `harga` int unsigned not null, `diskon_persen` tinyint unsigned not null default '37', `foto_url` varchar(255) null, `deskripsi` text null, `status` enum('aktif', 'segera', 'draft') not null default 'draft', `urutan` smallint unsigned not null default '0', `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `template` add index `idx_template_status`(`status`, `urutan`);
+alter table `template` add constraint `fk_template_kategori` foreign key (`id_kategori`) references `kategori` (`id_kategori`) on delete restrict on update cascade;
+alter table `template` add unique `uq_template_slug`(`slug`);
+create table `pesanan` (`id_pesanan` int unsigned not null auto_increment primary key, `kode_pesanan` varchar(24) not null, `id_pengguna` int unsigned not null, `id_template` int unsigned not null, `harga_normal` int unsigned not null, `diskon_persen` tinyint unsigned not null default '0', `total_harga` int unsigned not null, `sumber` enum('reguler', 'klaim_unesa') not null default 'reguler', `status` enum('pending', 'lunas', 'dibatalkan') not null default 'pending', `catatan` varchar(255) null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pesanan` add index `idx_pesanan_status`(`status`);
+alter table `pesanan` add constraint `fk_pesanan_pengguna` foreign key (`id_pengguna`) references `pengguna` (`id_pengguna`) on delete cascade on update cascade;
+alter table `pesanan` add constraint `fk_pesanan_template` foreign key (`id_template`) references `template` (`id_template`) on delete restrict on update cascade;
+alter table `pesanan` add unique `uq_pesanan_kode`(`kode_pesanan`);
+create table `pembayaran` (`id_pembayaran` int unsigned not null auto_increment primary key, `id_pesanan` int unsigned not null, `metode` varchar(20) not null, `jumlah` int unsigned not null, `tanggal_bayar` datetime not null, `status` enum('menunggu', 'diterima', 'ditolak') not null default 'menunggu', `bukti` varchar(255) null, `diverifikasi_oleh` int unsigned null, `diverifikasi_pada` timestamp null, `midtrans_order_id` varchar(100) null, `midtrans_transaction_id` varchar(100) null, `midtrans_status` varchar(30) null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pembayaran` add index `idx_pembayaran_pesanan`(`id_pesanan`, `status`);
+alter table `pembayaran` add constraint `fk_pembayaran_pesanan` foreign key (`id_pesanan`) references `pesanan` (`id_pesanan`) on delete cascade on update cascade;
+alter table `pembayaran` add constraint `fk_pembayaran_admin` foreign key (`diverifikasi_oleh`) references `pengguna` (`id_pengguna`) on delete set null on update cascade;
+alter table `pembayaran` add unique `uq_pembayaran_midtrans`(`midtrans_order_id`);
+create table `undangan` (`id_undangan` int unsigned not null auto_increment primary key, `id_pesanan` int unsigned not null, `slug` varchar(100) not null, `judul_acara` varchar(150) not null, `nama_pria` varchar(100) not null, `nama_wanita` varchar(100) not null, `ortu_pria` varchar(150) null, `ortu_wanita` varchar(150) null, `kutipan` varchar(255) null, `tanggal_acara` date not null, `jam_mulai` time not null, `jam_selesai` time null, `nama_tempat` varchar(150) not null, `alamat_tempat` varchar(255) not null, `link_maps` varchar(255) null, `terbit` tinyint(1) not null default '0', `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `undangan` add constraint `fk_undangan_pesanan` foreign key (`id_pesanan`) references `pesanan` (`id_pesanan`) on delete cascade on update cascade;
+alter table `undangan` add unique `uq_undangan_pesanan`(`id_pesanan`);
+alter table `undangan` add unique `uq_undangan_slug`(`slug`);
+create table `tamu` (`id_tamu` int unsigned not null auto_increment primary key, `id_undangan` int unsigned not null, `nama_tamu` varchar(100) not null, `no_hp` text null, `kode_akses` varchar(64) not null, `dibuka_pada` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `tamu` add index `idx_tamu_undangan`(`id_undangan`);
+alter table `tamu` add constraint `fk_tamu_undangan` foreign key (`id_undangan`) references `undangan` (`id_undangan`) on delete cascade on update cascade;
+alter table `tamu` add unique `uq_tamu_kode`(`kode_akses`);
+create table `rsvp` (`id_rsvp` int unsigned not null auto_increment primary key, `id_tamu` int unsigned not null, `status_kehadiran` enum('hadir', 'tidak_hadir', 'ragu') not null, `jumlah_orang` tinyint unsigned not null default '1', `tanggal_konfirmasi` datetime not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `rsvp` add constraint `fk_rsvp_tamu` foreign key (`id_tamu`) references `tamu` (`id_tamu`) on delete cascade on update cascade;
+alter table `rsvp` add unique `uq_rsvp_tamu`(`id_tamu`);
+create table `ucapan` (`id_ucapan` int unsigned not null auto_increment primary key, `id_undangan` int unsigned not null, `id_tamu` int unsigned null, `nama_pengirim` varchar(100) not null, `isi_ucapan` text not null, `tanggal_kirim` datetime not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `ucapan` add index `idx_ucapan_undangan`(`id_undangan`);
+alter table `ucapan` add constraint `fk_ucapan_undangan` foreign key (`id_undangan`) references `undangan` (`id_undangan`) on delete cascade on update cascade;
+alter table `ucapan` add constraint `fk_ucapan_tamu` foreign key (`id_tamu`) references `tamu` (`id_tamu`) on delete set null on update cascade;
+create table `rekening` (`id_rekening` int unsigned not null auto_increment primary key, `id_undangan` int unsigned not null, `nama_bank` varchar(50) not null, `nomor_rekening` text not null, `atas_nama` varchar(100) not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `rekening` add index `idx_rekening_undangan`(`id_undangan`);
+alter table `rekening` add constraint `fk_rekening_undangan` foreign key (`id_undangan`) references `undangan` (`id_undangan`) on delete cascade on update cascade;
+create table `amplop_digital` (`id_amplop` int unsigned not null auto_increment primary key, `id_rekening` int unsigned not null, `id_tamu` int unsigned null, `nama_pengirim` varchar(100) not null, `nominal` int unsigned not null, `pesan` varchar(255) null, `tanggal_kirim` datetime not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `amplop_digital` add index `idx_amplop_rekening`(`id_rekening`);
+alter table `amplop_digital` add constraint `fk_amplop_rekening` foreign key (`id_rekening`) references `rekening` (`id_rekening`) on delete cascade on update cascade;
+alter table `amplop_digital` add constraint `fk_amplop_tamu` foreign key (`id_tamu`) references `tamu` (`id_tamu`) on delete set null on update cascade;
+create table `galeri` (`id_galeri` int unsigned not null auto_increment primary key, `id_undangan` int unsigned not null, `url_foto` varchar(255) not null, `keterangan` varchar(150) null, `urutan` tinyint unsigned not null default '1') default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `galeri` add index `idx_galeri_undangan`(`id_undangan`, `urutan`);
+alter table `galeri` add constraint `fk_galeri_undangan` foreign key (`id_undangan`) references `undangan` (`id_undangan`) on delete cascade on update cascade;
+create table `review` (`id_review` int unsigned not null auto_increment primary key, `id_pesanan` int unsigned not null, `rating` tinyint unsigned not null, `komentar` varchar(350) not null, `tampil` tinyint(1) not null default '1', `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `review` add constraint `fk_review_pesanan` foreign key (`id_pesanan`) references `pesanan` (`id_pesanan`) on delete cascade on update cascade;
+alter table `review` add unique `uq_review_pesanan`(`id_pesanan`);
+create table `klaim_gratis` (`id_klaim` int unsigned not null auto_increment primary key, `id_pengguna` int unsigned not null, `id_pesanan` int unsigned not null, `email` varchar(100) not null, `metode_verifikasi` enum('google', 'email') not null, `diklaim_pada` datetime not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `klaim_gratis` add constraint `fk_klaim_pengguna` foreign key (`id_pengguna`) references `pengguna` (`id_pengguna`) on delete cascade on update cascade;
+alter table `klaim_gratis` add constraint `fk_klaim_pesanan` foreign key (`id_pesanan`) references `pesanan` (`id_pesanan`) on delete cascade on update cascade;
+alter table `klaim_gratis` add unique `uq_klaim_pengguna`(`id_pengguna`);
+alter table `klaim_gratis` add unique `uq_klaim_pesanan`(`id_pesanan`);
+create table `pengaturan` (`kunci` varchar(50) not null, `nilai` text null, `updated_at` timestamp null, primary key (`kunci`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `log_login` (`id_log` int unsigned not null auto_increment primary key, `id_pengguna` int unsigned null, `email` varchar(100) not null, `berhasil` tinyint(1) not null, `metode` enum('sandi', 'google') not null, `ip` varchar(45) not null, `user_agent` varchar(255) null, `created_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `log_login` add index `idx_log_waktu`(`created_at`);
+alter table `log_login` add constraint `fk_log_pengguna` foreign key (`id_pengguna`) references `pengguna` (`id_pengguna`) on delete set null on update cascade;
+create table `password_reset_tokens` (`email` varchar(255) not null, `token` varchar(255) not null, `created_at` timestamp null, primary key (`email`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';

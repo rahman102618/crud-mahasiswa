@@ -1,0 +1,43 @@
+NESATECH FINAL REVISI 11
+=======================
+1. Hentikan server Laravel (Ctrl+C), XAMPP MySQL tetap menyala.
+2. Ekstrak ZIP ke folder BARU, bukan langsung menimpa project.
+3. Buka PowerShell di folder NESATECH hasil ekstrak.
+4. Jalankan:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\UPDATE_WINDOWS.ps1
+5. Setelah semua migration Ran, jalankan:
+   cd C:\xampp\htdocs\crud-mahasiswa
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\JALANKAN_WINDOWS.ps1
+6. Buka http://127.0.0.1:8000 dan tekan Ctrl+F5.
+
+JALANKAN_WINDOWS.ps1 mengatur batas upload hanya pada proses server lokal
+(20 MB per file, 24 MB request). Validasi Laravel tetap berlaku.
+Tidak perlu storage:link: gambar, musik dan bukti disimpan di private storage.
+Jika upload gagal, baca notifikasi atau log Laravel; jangan kirim rahasia.
+Backup otomatis, tanpa migrate:fresh/seed, .env dan data lama dipertahankan.
+Midtrans: opsi otomatis baru berfungsi jika kredensial dan kanal sandbox aktif.
+Klaim: pilih salah satu tema aktif; Coming Soon belum dapat diklaim.
+Masa aktif: satu tahun dari publikasi pertama. Untuk undangan lama yang sudah
+terbit, tanggal pembuatan digunakan sebagai patokan karena waktu publikasi
+pertama sebelumnya tidak dicatat. Tidak diperpanjang dengan unpublish/publish.
+Uji end-to-end di komputer sendiri sebelum dinyatakan siap produksi.
+
+Revisi 4: Sign wajib untuk mutasi web. GET normal tidak memakai Sign.
+Gunakan localhost atau HTTPS; WebCrypto tidak berjalan pada HTTP IP LAN biasa.
+Login ulang setelah update. Gunakan HTTPS dan APP_DEBUG=false untuk produksi.
+
+Revisi 10: satu daftar metode pembayaran. Logo disimpan lokal oleh script update
+(jika jaringan tidak tersedia, nama metode tetap terlihat). Ulangi unduh logo:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\ambil-logo-pembayaran.ps1
+Migration 040000 menambal aktif_sampai jika migration lama tercatat tetapi kolom hilang.
+Jika startup menolak skema, jalankan UPDATE_WINDOWS.ps1 dari folder ZIP terpisah.
+
+Revisi 11: navbar konsisten, ilustrasi login/register, ulasan terbaru,
+animasi lebih lambat, dan halaman kebijakan privasi. Sebelum produksi,
+pengelola harus memeriksa kebijakan privasi agar sesuai praktik sebenarnya.
+
+REVISI 12 — uji lupa sandi:
+1. Pastikan .env menggunakan APP_URL sesuai alamat yang dibuka di browser (misalnya http://127.0.0.1:8000), dan MAIL_MAILER=smtp.
+2. Buka /lupa-sandi, masukkan email akun sendiri. Periksa kotak masuk dan spam.
+3. Buka tautan dari email di komputer yang menjalankan server. Isi sandi baru dan konfirmasi saja. Masuk kembali memakai sandi baru.
+4. Buka lagi tautan lama: harus ditolak. Tautan reset berlaku 60 menit.

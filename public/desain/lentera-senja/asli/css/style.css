@@ -1,0 +1,987 @@
+/* ---------- 1. Token desain ---------- */
+:root {
+    --navy: #12263f;
+    --navy-deep: #0b1a2e;
+    --sand: #f5eee0;
+    --sand-deep: #ebe0cb;
+    --gold: #e0b25a;
+    --terra: #a2461f;
+    --sage: #8aa08a;
+    --ink: #1b2430;
+    --ink-soft: #4a5566;
+    --sand-soft: #d6cdb8;
+
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --radius: 1rem;
+    --section-space: clamp(4rem, 9vw, 7rem);
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --bg-gradient-primary: linear-gradient(180deg, #2b3d5c 0%, var(--navy) 55%, var(--navy-deep) 100%);
+}
+
+/* ---------- 2. Dasar ---------- */
+html {
+    scroll-padding-top: 4.5rem;
+}
+
+body {
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--sand);
+    background: var(--navy);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Selama cover tampil, halaman di belakangnya tidak bisa di-scroll */
+body.is-locked {
+    overflow: hidden;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.noscript-note {
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+    background: var(--gold);
+    color: var(--ink);
+}
+
+/* Sprite SVG tidak boleh display:none, karena gradien di dalamnya tidak akan dirender */
+.sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+}
+
+.narrow {
+    max-width: 36rem;
+}
+
+/* ---------- 3. Tipografi bersama ---------- */
+.eyebrow {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.section--sand .eyebrow {
+    color: var(--terra);
+}
+
+.section-heading {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+}
+
+.section-heading em,
+.hero-title span,
+.cover-title span,
+.closing-names span {
+    font-style: italic;
+    color: var(--gold);
+}
+
+.section--sand .section-heading em {
+    color: var(--terra);
+}
+
+.section-number {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+}
+
+.section--sand .section-number {
+    color: var(--terra);
+}
+
+.lead-copy {
+    margin-top: 1rem;
+    font-size: 1.05rem;
+    color: var(--sand-soft);
+}
+
+.section--sand .lead-copy {
+    color: var(--ink-soft);
+}
+
+/* ---------- 4. Tombol ---------- */
+.btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: transform 0.25s var(--ease), background-color 0.25s, color 0.25s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-lantern-solid {
+    background: var(--gold);
+    color: var(--navy-deep);
+    border: 2px solid var(--gold);
+}
+
+.btn-lantern-solid:hover {
+    background: #ecc47a;
+    color: var(--navy-deep);
+}
+
+.btn-lantern-outline {
+    color: var(--sand);
+    border: 2px solid var(--sand);
+}
+
+.btn-lantern-outline:hover {
+    background: var(--sand);
+    color: var(--navy);
+}
+
+.btn-lantern-dark {
+    background: var(--navy);
+    color: var(--sand);
+    border: 2px solid var(--navy);
+}
+
+.btn-lantern-dark:hover {
+    background: var(--navy-deep);
+    color: var(--gold);
+}
+
+.btn-lantern-line {
+    color: var(--navy);
+    border: 2px solid var(--navy);
+}
+
+.btn-lantern-line:hover {
+    background: var(--navy);
+    color: var(--sand);
+}
+
+/* ---------- 5. Bintang dan lentera hias ---------- */
+.stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--sand);
+    opacity: 0.7;
+    animation: twinkle var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.15; transform: scale(0.8); }
+    to   { opacity: 0.9;  transform: scale(1.2); }
+}
+
+.drift {
+    position: absolute;
+    bottom: -12rem;
+    width: 3.5rem;
+    height: 6rem;
+    opacity: 0.85;
+    animation: drift 24s linear infinite;
+    pointer-events: none;
+}
+
+.drift-1 { left: 8%;  animation-delay: 0s; }
+.drift-2 { left: 82%; animation-delay: -9s; width: 2.6rem; height: 4.4rem; }
+.drift-3 { left: 55%; animation-delay: -16s; width: 2rem; height: 3.4rem; opacity: 0.6; }
+
+@keyframes drift {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-120vh); }
+}
+
+/* ---------- 6. Cover (F1) ---------- */
+.cover {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+    background: var(--bg-gradient-primary);
+    color: var(--sand);
+    transition: transform 1.1s var(--ease);
+}
+
+.cover.is-open {
+    transform: translateY(-100%);
+}
+
+.cover-inner {
+    position: relative;
+    max-width: 30rem;
+}
+
+.cover-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 14vw, 5.5rem);
+    line-height: 1;
+}
+
+.cover-date {
+    margin: 0.75rem 0 1.5rem;
+    letter-spacing: 0.12em;
+}
+
+.lantern-button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.lantern-icon {
+    width: 5.5rem;
+    height: 9.5rem;
+    filter: drop-shadow(0 0 0 rgba(240, 196, 108, 0));
+    transform-origin: top center;
+    animation: sway 4.5s ease-in-out infinite alternate;
+    transition: filter 0.9s;
+}
+
+.lantern-button:hover .lantern-icon,
+.lantern-button:focus-visible .lantern-icon {
+    filter: drop-shadow(0 0 18px rgba(240, 196, 108, 0.7));
+}
+
+.cover.is-lit .lantern-icon {
+    filter: drop-shadow(0 0 34px rgba(255, 224, 140, 1));
+    animation: lanternGlow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes lanternGlow {
+    from { filter: drop-shadow(0 0 20px rgba(255, 224, 140, 0.75)); }
+    to { filter: drop-shadow(0 0 46px rgba(255, 224, 140, 1)); }
+}
+
+@keyframes sway {
+    from { transform: rotate(-3deg); }
+    to   { transform: rotate(3deg); }
+}
+
+.lantern-label {
+    padding: 0.6rem 1.6rem;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    transition: background-color 0.25s, color 0.25s;
+}
+
+.lantern-button:hover .lantern-label {
+    background: var(--gold);
+    color: var(--navy-deep);
+}
+
+.guest-block {
+    margin: 1.75rem 0 1rem;
+}
+
+.guest-block p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--sand-soft);
+}
+
+.guest-block strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cover-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--sand-soft);
+}
+
+/* ---------- 7. Navbar ---------- */
+.site-nav {
+    background: rgba(18, 38, 63, 0.92);
+    backdrop-filter: blur(8px);
+}
+
+.site-nav.scrolled {
+    background: rgba(11, 26, 46, 0.96);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.site-nav .navbar-brand {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--sand);
+}
+
+.site-nav .navbar-brand span {
+    color: var(--gold);
+    font-style: italic;
+}
+
+.site-nav .nav-link {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sand-soft);
+}
+
+.site-nav .nav-link:hover,
+.site-nav .nav-link.active {
+    color: var(--gold);
+}
+
+.site-nav .navbar-toggler {
+    border-color: var(--sand-soft);
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23f5eee0' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.site-nav .navbar-toggler-icon {
+    background-image: var(--bs-navbar-toggler-icon-bg);
+}
+
+/* ---------- 8. Hero dan countdown (F3, F4) ---------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 8rem 0 var(--section-space);
+    background: var(--bg-gradient-primary);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-title {
+    margin: 0;
+    font-size: clamp(3.4rem, 13vw, 6.5rem);
+}
+
+.hero-tagline {
+    margin: 1rem 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 4vw, 1.8rem);
+    font-style: italic;
+}
+
+.hero-date {
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.14em;
+}
+
+.countdown-title {
+    margin-bottom: 1rem;
+    font-size: 1.6rem;
+    color: var(--gold);
+}
+
+.countdown {
+    max-width: 30rem;
+    margin-inline: auto;
+}
+
+.count-box {
+    padding: 0.9rem 0.25rem;
+    border: 1px solid rgba(224, 178, 90, 0.55);
+    border-radius: var(--radius);
+    background: rgba(11, 26, 46, 0.55);
+}
+
+.count-box span {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 8vw, 2.8rem);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.count-box small {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sand-soft);
+}
+
+.countdown-message {
+    min-height: 1.5rem;
+    margin: 1rem 0 0;
+    font-style: italic;
+    color: var(--gold);
+}
+
+/* Hero: animasi masuk bertahap (fade-up) saat konten ditampilkan */
+.js .hero-content > * {
+    opacity: 0;
+    transform: translateY(28px);
+    animation: heroFadeUp 0.85s var(--ease) forwards;
+}
+
+.js .hero-content > *:nth-child(1) { animation-delay: 0.06s; }
+.js .hero-content > *:nth-child(2) { animation-delay: 0.16s; }
+.js .hero-content > *:nth-child(3) { animation-delay: 0.26s; }
+.js .hero-content > *:nth-child(4) { animation-delay: 0.36s; }
+.js .hero-content > *:nth-child(5) { animation-delay: 0.46s; }
+.js .hero-content > *:nth-child(6) { animation-delay: 0.56s; }
+.js .hero-content > *:nth-child(7) { animation-delay: 0.66s; }
+.js .hero-content > *:nth-child(8) { animation-delay: 0.76s; }
+
+@keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- 9. Pembagi gelombang ---------- */
+.wave {
+    display: block;
+    line-height: 0;
+    overflow: hidden;
+    margin-top: -1px;
+}
+
+.wave svg,
+.wave-svg,
+.wave-svg path,
+.wave-svg use {
+    display: block;
+    width: 100%;
+    height: clamp(32px, 6vw, 56px);
+    fill: currentColor;
+}
+
+/* Warna isi = section di atas, latar = section di bawah */
+.wave--to-sand {
+    color: var(--navy);
+    background: var(--sand);
+}
+
+.wave--to-navy {
+    color: var(--sand);
+    background: var(--navy);
+}
+
+/* ---------- 10. Section ---------- */
+.section {
+    padding: var(--section-space) 0;
+}
+
+.section--sand {
+    background: var(--sand);
+    color: var(--ink);
+}
+
+.section--navy {
+    background: var(--navy);
+    color: var(--sand);
+}
+
+.section-title {
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+.section-rule {
+    width: 5rem;
+    margin: 0 auto 3rem;
+    border: 0;
+    border-top: 2px solid var(--gold);
+    opacity: 1;
+}
+
+/* ---------- 11. Mempelai (F5) ---------- */
+.couple-card {
+    overflow: hidden;
+    border: 1px solid var(--sand-deep);
+    border-radius: var(--radius);
+    background: #fffaf0;
+    box-shadow: 0 10px 30px rgba(18, 38, 63, 0.08);
+}
+
+.couple-card .card-img-top {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+.couple-card .card-body {
+    padding: 1.5rem;
+}
+
+.couple-card .card-title {
+    font-size: 1.9rem;
+    color: var(--navy);
+}
+
+.couple-card .card-text {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+/* ---------- 12. Kisah cinta (F9) ---------- */
+.timeline {
+    position: relative;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.4rem;
+    width: 2px;
+    background: linear-gradient(var(--gold), rgba(224, 178, 90, 0.15));
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2.25rem;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: -2rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: var(--navy);
+}
+
+.timeline-date {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.timeline-item h3 {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1.8rem;
+}
+
+.timeline-item p {
+    margin: 0;
+    color: var(--sand-soft);
+}
+
+@media (min-width: 768px) {
+    .timeline {
+        padding-left: 0;
+    }
+
+    .timeline::before {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .timeline-item {
+        width: 50%;
+        padding-right: 3rem;
+        text-align: right;
+    }
+
+    .timeline-item:nth-child(even) {
+        margin-left: 50%;
+        padding-right: 0;
+        padding-left: 3rem;
+        text-align: left;
+    }
+
+    .timeline-item::before {
+        left: auto;
+        right: -0.42rem;
+    }
+
+    .timeline-item:nth-child(even)::before {
+        right: auto;
+        left: -0.42rem;
+    }
+}
+
+/* ---------- 13. Acara (F6) ---------- */
+.event-card {
+    border: 1px solid var(--sand-deep);
+    border-top: 4px solid var(--gold);
+    border-radius: var(--radius);
+    background: #fffaf0;
+    box-shadow: 0 10px 30px rgba(18, 38, 63, 0.08);
+}
+
+.event-card .card-body {
+    padding: 1.75rem;
+}
+
+.event-card .card-title {
+    font-size: 2rem;
+    color: var(--navy);
+}
+
+.event-date {
+    margin-bottom: 1rem;
+    color: var(--terra);
+    font-weight: 500;
+}
+
+.event-card .card-text {
+    color: var(--ink-soft);
+}
+
+.dress-code {
+    margin: 2rem 0 0;
+    font-style: italic;
+    color: var(--ink-soft);
+}
+
+/* ---------- 14. Galeri (F10) ---------- */
+.gallery-tile {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(224, 178, 90, 0.4);
+    border-radius: var(--radius);
+    background: none;
+    cursor: zoom-in;
+}
+
+.gallery-tile img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+}
+
+.gallery-tile:hover img,
+.gallery-tile:focus-visible img {
+    transform: scale(1.06);
+}
+
+.gallery-modal .modal-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: var(--navy-deep);
+}
+
+.gallery-modal .carousel {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.gallery-modal .carousel-inner {
+    height: 100%;
+}
+
+.gallery-modal .carousel-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: contain;
+    background: var(--navy-deep);
+}
+
+.gallery-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 5;
+}
+
+.gallery-caption {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--sand);
+}
+
+/* ---------- 15. Form: RSVP dan ucapan (F7, F12) ---------- */
+.invitation-form {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--sand-deep);
+    border-radius: var(--radius);
+    background: #fffaf0;
+    box-shadow: 0 10px 30px rgba(18, 38, 63, 0.08);
+}
+
+.invitation-form .form-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--navy);
+}
+
+.invitation-form .form-control,
+.invitation-form .form-select {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #c9bfa8;
+    border-radius: 0.75rem;
+    background-color: #fff;
+    color: var(--ink);
+}
+
+.invitation-form .form-control:focus,
+.invitation-form .form-select:focus {
+    border-color: var(--terra);
+    box-shadow: 0 0 0 0.2rem rgba(162, 70, 31, 0.2);
+}
+
+.form-status {
+    min-height: 1.5rem;
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--terra);
+}
+
+.counter {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+}
+
+.wish-heading {
+    margin: 0;
+    font-size: 1.7rem;
+    color: var(--navy);
+}
+
+.wish-list {
+    display: grid;
+    gap: 0.9rem;
+    max-height: 26rem;
+    padding-right: 0.25rem;
+    overflow-y: auto;
+}
+
+.wish-item {
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: #fffaf0;
+}
+
+.wish-item strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--navy);
+}
+
+.wish-item small {
+    color: var(--ink-soft);
+}
+
+.wish-item p {
+    margin: 0.4rem 0 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- 17. Penutup dan footer ---------- */
+.closing {
+    position: relative;
+    overflow: hidden;
+    padding: var(--section-space) 0;
+    background: var(--bg-gradient-primary);
+}
+
+.closing-content {
+    position: relative;
+}
+
+.closing-lantern {
+    width: 4.5rem;
+    height: 7.5rem;
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 0 24px rgba(255, 224, 140, 0.8));
+    animation: sway 4.5s ease-in-out infinite alternate;
+    transform-origin: top center;
+}
+
+.closing-names {
+    margin: 1.75rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 7vw, 3rem);
+}
+
+.site-footer {
+    padding: 1.5rem 0 5rem;
+    background: var(--navy-deep);
+    font-size: 0.82rem;
+    color: var(--sand-soft);
+}
+
+.site-footer a:hover {
+    color: var(--gold);
+}
+
+/* ---------- 18. Kontrol musik dan toast (F2) ---------- */
+.music-btn {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1500;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: var(--navy-deep);
+    color: var(--gold);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+
+.music-btn[hidden] {
+    display: none;
+}
+
+.music-btn.is-playing {
+    background: var(--gold);
+    color: var(--navy-deep);
+    animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(224, 178, 90, 0.55); }
+    50%      { box-shadow: 0 0 0 12px rgba(224, 178, 90, 0); }
+}
+
+.app-toast {
+    border: 1px solid var(--gold);
+    border-radius: 0.75rem;
+    background: var(--navy-deep);
+    color: var(--sand);
+}
+
+/* ---------- 19. Animasi muncul saat scroll (F11) ---------- */
+.js .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+
+.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- 20. Responsif per device (mobile / tablet / desktop) ---------- */
+/* Bootstrap grid + utility sudah menangani layout utama; ini penyesuaian kecil
+   agar proporsi cover, countdown, dan navbar pas di setiap ukuran layar. */
+
+@media (max-width: 767.98px) {
+    /* Navbar: burger aktif di bawah 768 px, kecilkan proporsi agar muat */
+    .site-nav .navbar-brand {
+        font-size: 1.15rem;
+    }
+
+    .site-nav .nav-link {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.6rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* Cover: lentera sedikit lebih kecil di HP */
+    .cover .lantern-icon {
+        width: 4rem;
+        height: 7rem;
+    }
+
+    /* Countdown: box lebih compact di layar kecil */
+    .countdown .count-box {
+        padding: 0.75rem 0.25rem;
+    }
+
+    /* Hero: matikan dekorasi drift di layar sangat kecil */
+    .drift {
+        display: none;
+    }
+}
+
+/* ---------- 21. Preferensi gerak berkurang ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .drift {
+        display: none;
+    }
+
+    .js .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}

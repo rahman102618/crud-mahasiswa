@@ -1,58 +1,89 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+> **Revisi terbaru:** untuk update proyek Windows yang sudah berjalan, ikuti `MULAI_DI_SINI.txt` dan `CATATAN_REVISI.md`. Jangan impor SQL lama atau menggunakan migrate:fresh.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# NESATECH · Undangan Pernikahan Digital
 
-## About Laravel
+Laravel 13 · Blade · CSS & JS murni · SQLite (presentasi) atau MySQL/XAMPP.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Menjalankan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Butuh PHP 8.3+, Composer 2, ekstensi `pdo_sqlite`/`pdo_mysql`, `openssl`.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup                                  # install, .env, APP_KEY, migrate --seed
+php artisan nesatech:admin admin@nesatech.test  # buat admin (sandi min. 12, huruf + angka)
+php artisan db:seed --class=DemoSeeder          # opsional: data contoh untuk dashboard
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka **http://127.0.0.1:8000** (bukan IP LAN: enkripsi browser/WebCrypto hanya aktif di `https://` atau `127.0.0.1`).
+Tautan verifikasi email & reset sandi tercatat di `storage/logs/laravel.log` (`MAIL_MAILER=log`).
 
-## Contributing
+**MySQL/XAMPP:** buat database `nesatech_db`, isi `DB_CONNECTION=mysql` dan kredensial di `.env`, lalu `php artisan migrate --seed` hanya pada database baru. Untuk database lama jalankan `php artisan migrate` tanpa fresh. Skema SQL lengkap ada di `database/undangan_digital.sql`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Uji otomatis:** `php artisan test` (7 skenario: keamanan, klaim UNESA, pesan → bayar → undangan → RSVP).
 
-## Code of Conduct
+## Keamanan
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Lapisan | Implementasi |
+| --- | --- |
+| Kunci induk | `NESATECH_KEY` (.env), tidak pernah dikirim ke browser |
+| Hash sandi | bcrypt 12 rounds (cast `hashed` di model `Pengguna`) |
+| AES-256-GCM (kirim) | Field sandi dienkripsi di browser (`public/js/nesa.js`) dengan kunci acak 256 bit per sesi; server menolak sandi polos |
+| AES-256-GCM (simpan) | `pengguna.no_hp`, `tamu.no_hp`, `rekening.nomor_rekening` (cast `App\Casts\Aes`) |
+| Signature header | `Sign`, `X-Nesa-Waktu`, `X-Nesa-Nonce`, `X-Nesa-Signature` (alias) = HMAC-SHA256(`waktu\|METHOD\|/path\|nonce`); berlaku 300 dtk, nonce sekali pakai |
+| Anti-bot | honeypot `nesa_hp`, rate limit per route, log login (`log_login`) |
+| Lainnya | CSRF, sesi terenkripsi, header `X-Frame-Options`/`nosniff`, file upload privat |
 
-## Security Vulnerabilities
+Middleware: `app/Http/Middleware/Aman.php`. Kriptografi: `app/Support/Kripto.php`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Klaim gratis UNESA
 
-## License
+Akun berakhiran `@mhs.unesa.ac.id` (daftar biasa atau Google) bisa klaim 1 undangan tema aktif gratis.
+Syarat: email terverifikasi (Google otomatis; daftar biasa lewat tautan email). Dicatat di tabel `klaim_gratis` (unik per pengguna).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Endpoint
+
+| Method | URL | Keterangan | Akses |
+| --- | --- | --- | --- |
+| GET | `/` | Beranda | publik |
+| GET | `/tema` · `/tema/{slug}` | Katalog · contoh tema | publik |
+| GET | `/undangan/{slug}?tamu={kode}` | Undangan untuk tamu | publik |
+| POST | `/undangan/{slug}/rsvp/{kode}` | RSVP + ucapan | aman |
+| POST | `/undangan/{slug}/amplop/{kode}` | Konfirmasi amplop | aman |
+| POST | `/asisten` | Tanya asisten AI | aman |
+| POST | `/midtrans/notifikasi` | Webhook Midtrans | server |
+| GET/POST | `/masuk` · `/daftar` | Masuk · daftar | tamu, aman |
+| GET/POST | `/lupa-sandi` · `/reset-sandi/{token}` · `/reset-sandi` | Reset sandi | tamu, aman |
+| GET | `/lupa-sandi/terkirim` · `/lupa-sandi/gagal` | Hasil permintaan reset | tamu, sesi |
+| GET | `/auth/google` | Login Google | tamu |
+| POST | `/keluar` | Keluar | login |
+| GET | `/akun` · `/akun/pengaturan` | Ringkasan · pengaturan | pelanggan |
+| PUT | `/akun/profil` · `/akun/sandi` | Ubah profil · sandi | pelanggan, aman |
+| POST | `/pesan/{slug}` | Buat pesanan | pelanggan, aman |
+| POST | `/klaim-gratis` | Klaim UNESA | pelanggan, aman |
+| GET | `/akun/pesanan/{kode}` | Detail & bayar | pelanggan |
+| POST | `/akun/pesanan/{kode}/bukti` · `/midtrans` · `/review` | Bukti · Snap · ulasan | pelanggan |
+| POST | `/akun/pesanan/{kode}/batal` | Batalkan pesanan belum dibayar | pelanggan, pemilik |
+| GET/PUT | `/akun/undangan/{kode}` | Editor undangan | pelanggan |
+| POST/DELETE | `/akun/undangan/{kode}/tamu` · `/rekening` · `/foto` | Kelola isi | pelanggan |
+| GET | `/admin` | Dashboard | admin |
+| GET/PATCH | `/admin/pesanan` · `/admin/pembayaran` | Pesanan · verifikasi | admin |
+| CRUD | `/admin/tema` | Tema (aktif / segera / draft) | admin |
+| GET | `/admin/undangan` · `/review` · `/pengguna` · `/klaim` · `/keamanan` · `/laporan` | Data | admin |
+| GET/PUT | `/admin/pengaturan` | Situs, promo, profil, sandi | admin |
+
+Semua mutasi web wajib Sign + nonce + waktu, CSRF, serta otorisasi route. GET/HEAD/OPTIONS tidak memerlukan Sign; webhook Midtrans menggunakan verifikasi provider. HMAC mengikat metode dan URI, bukan seluruh isi body. Kunci sesi tersedia pada browser; ini bukan perlindungan dari pengguna yang mengendalikan browser dan tidak menggantikan HTTPS.
+
+## Database (16 tabel)
+
+`pengguna`, `kategori`, `template`, `pesanan`, `pembayaran`, `undangan`, `tamu`, `rsvp`, `ucapan`, `rekening`, `amplop_digital`, `galeri`, `review`, `klaim_gratis`, `pengaturan`, `log_login` (+ `password_reset_tokens`).
+Migrasi: `database/migrations/2026_12_07_000000_buat_skema_nesatech.php`.
+
+## Integrasi opsional (.env)
+
+- Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, redirect `APP_URL/auth/google/callback`.
+- Asisten AI: `GEMINI_API_KEY` (tanpa key, asisten menjawab dari data toko).
+- Midtrans: `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, webhook `APP_URL/midtrans/notifikasi`.
+- Email: isi SMTP lalu `MAIL_MAILER=smtp`.
+
+Lihat `STRUKTUR.md` untuk peta folder dan cara menambah tema.

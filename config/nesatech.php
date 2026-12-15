@@ -55,7 +55,7 @@ return [
 
     'qris' => env('NESATECH_QRIS_FILE'),
     'gemini_key' => env('GEMINI_API_KEY'),
-    'gemini_model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+    'gemini_model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     'google' => [
         'id' => env('GOOGLE_CLIENT_ID'),
         'secret' => env('GOOGLE_CLIENT_SECRET'),

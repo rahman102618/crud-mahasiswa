@@ -61,7 +61,7 @@
         <section class="panel form"><h2>Foto</h2><div class="grid-form">
         @foreach(['foto_sampul'=>'Foto Sampul','foto_pria'=>'Mempelai Pria','foto_wanita'=>'Mempelai Wanita'] as $jenis=>$label)
             <div class="form studio-kartu-foto"><strong>{{ $label }}</strong>
-                @if($u->{$jenis})<img class="studio-foto" src="{{ route('undangan.media',[$u,$jenis]) }}?thumb=1" alt="{{ $label }}" width="400" height="500" loading="lazy" decoding="async">@endif
+                @if($u->{$jenis})<img class="studio-foto" src="{{ route('undangan.media',[$u,$jenis]) }}?thumb=1&v={{ substr(md5((string) $u->{$jenis}),0,10) }}" alt="{{ $label }}" width="400" height="500" loading="lazy" decoding="async">@endif
                 <form class="form studio-form-foto" method="post" action="{{ route('editor.media',[$pesanan,$jenis]) }}" enctype="multipart/form-data">@csrf <label class="pilih-file"><input type="file" name="file" accept="image/jpeg,image/png,image/webp" aria-label="{{ $label }}" required data-pilih-file><span class="pilih-file-tombol">Pilih File</span><span class="pilih-file-nama" data-nama-file>Belum ada file dipilih</span></label><button class="tombol tombol-kecil studio-tombol">Simpan Foto</button></form>
                 @if($u->{$jenis})<form class="studio-form-hapus" method="post" action="{{ route('editor.media.hapus',[$pesanan,$jenis]) }}">@csrf @method('DELETE')<button class="tombol tombol-kecil tombol-garis studio-tombol">Hapus Foto</button></form>@endif
             </div>
@@ -78,7 +78,7 @@
         <div class="galeri-grid">
             @foreach($u->galeri as $f)
                 <figure>
-                    <img src="{{ route('undangan.foto', [$u, $f]) }}?thumb=1" alt="{{ $f->keterangan ?: 'Foto ' . $loop->iteration }}" width="400" height="400" loading="lazy" decoding="async">
+                    <img src="{{ route('undangan.foto', [$u, $f]) }}?thumb=1&v={{ substr(md5((string) $f->url_foto),0,10) }}" alt="{{ $f->keterangan ?: 'Foto ' . $loop->iteration }}" width="400" height="400" loading="lazy" decoding="async">
                     <form method="post" action="{{ route('editor.foto.hapus', [$pesanan, $f]) }}" data-konfirmasi="Hapus foto ini?">@csrf @method('DELETE')<button class="ikon-tombol ikon-hapus" title="Hapus">@ikon('sampah')</button></form>
                 </figure>
             @endforeach

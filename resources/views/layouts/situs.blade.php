@@ -12,8 +12,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/situs.css') }}?v=20261214-5">
-    <script src="{{ asset('js/nesa.js') }}?v=20261214-5" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/situs.css') }}?v=20261215-3">
+    <script src="{{ asset('js/nesa.js') }}?v=20261214-9" defer></script>
     <script>
     // Penjaga signature: form POST tidak boleh terkirim native sebelum nesa.js
     // (defer) siap memasang header Sign/X-Nesa-* — di halaman berat klik bisa

@@ -45,22 +45,26 @@ class AsistenController extends Controller
             : "{$t->nama_template} (segera hadir)")->join('; ');
 
         return "Tema: {$tema}. Mahasiswa dengan email @" . Pengaturan::nilai('klaim_domain') . ' bisa klaim 1 undangan gratis setelah email terverifikasi (daftar biasa atau Google). '
-            . 'Alur: daftar, pilih tema, bayar, admin verifikasi, isi undangan, tambah tamu, bagikan tautan. WhatsApp admin: ' . Pengaturan::waTampil() . '.';
+            . 'Alur: daftar, pilih tema, bayar via Midtrans (status terkonfirmasi otomatis, tanpa verifikasi admin), isi undangan, tambah tamu, bagikan tautan. WhatsApp admin: ' . Pengaturan::waTampil() . '.';
     }
 
     private function jawabLokal(string $tanya): string
     {
         $t = Str::lower($tanya);
-        $aktif = Template::aktif()->orderBy('urutan')->first();
-        $harga = $aktif ? 'Rp' . number_format($aktif->hargaAkhir(), 0, ',', '.') : '-';
+        $temaAktif = Template::aktif()->orderBy('urutan')->get();
+        $jumlah = $temaAktif->count();
+        $hargaMin = $jumlah ? 'Rp' . number_format($temaAktif->min(fn ($x) => $x->hargaAkhir()), 0, ',', '.') : '-';
+        $hargaMax = $jumlah ? 'Rp' . number_format($temaAktif->max(fn ($x) => $x->hargaAkhir()), 0, ',', '.') : '-';
+        $contoh = $temaAktif->take(3)->pluck('nama_template')->join(', ');
 
         return match (true) {
             Str::contains($t, ['gratis', 'unesa', 'klaim', 'free', 'mahasiswa']) => 'Akun @' . Pengaturan::nilai('klaim_domain') . ' bisa klaim 1 undangan gratis. Daftar atau masuk dengan Google, verifikasi email, lalu tekan "Klaim gratis" di beranda.',
-            Str::contains($t, ['harga', 'berapa', 'biaya', 'diskon', 'promo']) => "Tema {$aktif?->nama_template} sekarang {$harga} (diskon {$aktif?->diskon_persen}%). Tema lain segera hadir.",
-            Str::contains($t, ['bayar', 'transfer', 'qris', 'midtrans']) => 'Setelah pesan, buka detail pesanan lalu bayar via Midtrans atau unggah bukti transfer. Admin memverifikasi, lalu editor undangan terbuka.',
+            Str::contains($t, ['harga', 'berapa', 'biaya', 'diskon', 'promo']) => "Ada {$jumlah} tema aktif, harga {$hargaMin}–{$hargaMax} setelah diskon. Lihat katalog di menu Tema untuk harga tiap tema.",
+            Str::contains($t, ['bayar', 'transfer', 'qris', 'midtrans']) => 'Setelah pesan, buka detail pesanan lalu bayar via Midtrans (QRIS, VA bank, GoPay). Status terkonfirmasi otomatis, lalu editor undangan langsung terbuka.',
             Str::contains($t, ['tamu', 'rsvp', 'link', 'tautan', 'bagikan']) => 'Di editor, tambahkan nama tamu. Tiap tamu dapat tautan pribadi berisi namanya, lengkap dengan RSVP dan ucapan.',
-            Str::contains($t, ['admin', 'cs', 'kontak', 'wa', 'whatsapp', 'hubungi']) => 'Chat admin lewat tombol WhatsApp hijau di pojok kanan bawah (' . Pengaturan::waTampil() . ').',
-            Str::contains($t, ['tema', 'desain', 'template']) => "Saat ini tersedia tema {$aktif?->nama_template}. Tema lain berstatus segera hadir.",
+            Str::contains($t, ['admin', 'kontak', 'whatsapp', 'hubungi']) => 'Chat admin lewat tombol WhatsApp hijau di pojok kanan bawah (' . Pengaturan::waTampil() . ').',
+            Str::contains($t, ['pesan', 'cara', 'order', 'beli']) => 'Caranya: daftar/masuk, pilih tema di katalog, tekan Pesan, bayar via Midtrans, lalu isi undangan di editor dan bagikan tautannya ke tamu.',
+            Str::contains($t, ['tema', 'desain', 'template']) => "Ada {$jumlah} tema aktif, misalnya {$contoh}. Lihat semuanya di menu Tema, tiap tema bisa dibuka contoh undangannya.",
             default => 'Aku bisa bantu soal harga, cara pesan, pembayaran, tamu & RSVP, atau klaim gratis mahasiswa UNESA. Mau tanya yang mana?',
         };
     }

@@ -32,7 +32,7 @@ class AuthController extends Controller
         if (!Auth::attempt($data, $request->boolean('ingat_saya'))) {
             LogLogin::catat($request, $data['email'], false, 'sandi', Pengguna::where('email', $data['email'])->first());
 
-            return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
+            return redirect()->route('login')->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();

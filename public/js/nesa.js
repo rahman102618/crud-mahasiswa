@@ -422,37 +422,77 @@
             $$('[data-jenis]',k).forEach(t=>t.hidden=b.dataset.kategori!=='semua' && b.dataset.kategori!==t.dataset.jenis);
         }));
     });
-    // Tema beranda per batch: awal 8 desktop / 4 mobile, tombol muat lagi per batch yang sama.
-    $$('[data-tema-batch]').forEach(wrap => {
+    // Tema beranda per halaman: 8 per halaman di desktop, 4 di mobile.
+    $$('[data-tema-halaman]').forEach(wrap => {
         const kartu = $$('.katalog-kartu', wrap);
-        const tombol = wrap.querySelector('[data-muat-tema]');
-        const info = wrap.querySelector('[data-info-tema]');
-        const grid = wrap.querySelector('.daftar-tema-batch');
-        const ukuran = () => matchMedia('(max-width: 900px)').matches ? 4 : 8;
-        let tampil = ukuran();
+        const nav = wrap.querySelector('[data-halaman-tema]');
+        const grid = wrap.querySelector('.daftar-tema-halaman');
+        const perHalaman = () => matchMedia('(max-width: 900px)').matches ? 4 : 8;
+        let halaman = 1;
+        const totalHalaman = () => Math.max(1, Math.ceil(kartu.length / perHalaman()));
+        const buatTombol = (isi, tujuan, label, opsi = {}) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'halaman-tema-tombol' + (opsi.kelas ? ' ' + opsi.kelas : '');
+            b.innerHTML = isi;
+            b.setAttribute('aria-label', label);
+            if (opsi.aktif) { b.classList.add('aktif'); b.setAttribute('aria-current', 'page'); }
+            b.disabled = !!opsi.mati;
+            b.addEventListener('click', () => pindah(tujuan));
+            return b;
+        };
         const terapkan = (animasi = false) => {
+            const per = perHalaman();
+            halaman = Math.min(Math.max(1, halaman), totalHalaman());
+            const awal = (halaman - 1) * per;
+            const akhir = Math.min(awal + per, kartu.length);
             kartu.forEach((k, i) => {
-                const show = i < tampil;
-                if (show && k.hidden) {
+                const tampil = i >= awal && i < akhir;
+                if (tampil && k.hidden) {
                     k.hidden = false;
                     if (animasi) requestAnimationFrame(() => requestAnimationFrame(() => k.classList.add('tampak')));
-                } else if (!show) k.hidden = true;
+                    else k.classList.add('tampak');
+                } else if (!tampil) k.hidden = true;
             });
-            const sisa = kartu.length - Math.min(tampil, kartu.length);
-            if (tombol) {
-                tombol.hidden = sisa <= 0;
-                const s = tombol.querySelector('[data-sisa-tema]');
-                if (s) s.textContent = sisa > 0 ? `(${sisa} tema lagi)` : '';
+            if (nav) {
+                const total = totalHalaman();
+                // Nomor diringkas pakai titik-titik bila banyak: 1 2 3 ... 7,
+                // jendelanya mengikuti halaman aktif: 1 ... 4 5 6 ... 7.
+                let nomor;
+                if (total <= 5) nomor = Array.from({length: total}, (_, i) => i + 1);
+                else if (halaman <= 3) nomor = [1, 2, 3, '\u2026', total];
+                else if (halaman >= total - 2) nomor = [1, '\u2026', total - 2, total - 1, total];
+                else nomor = [1, '\u2026', halaman - 1, halaman, halaman + 1, '\u2026', total];
+                const titik = () => {
+                    const s = document.createElement('span');
+                    s.className = 'halaman-tema-titik'; s.textContent = '\u2026'; s.setAttribute('aria-hidden', 'true');
+                    return s;
+                };
+                nav.replaceChildren(
+                    buatTombol('<span aria-hidden="true">\u2039</span>', halaman - 1, 'Halaman sebelumnya', {kelas: 'halaman-tema-arah', mati: halaman <= 1}),
+                    ...nomor.map(n => n === '\u2026' ? titik() : buatTombol(String(n), n, `Halaman ${n}`, {aktif: n === halaman})),
+                    buatTombol('<span aria-hidden="true">\u203a</span>', halaman + 1, 'Halaman berikutnya', {kelas: 'halaman-tema-arah', mati: halaman >= total})
+                );
+                nav.hidden = total <= 1;
             }
-            if (info) info.textContent = kartu.length ? `Menampilkan ${Math.min(tampil, kartu.length)} dari ${kartu.length} tema` : '';
         };
-        grid?.classList.add('batch-siap');
+        const pindah = (tujuan) => {
+            const baru = Math.min(Math.max(1, tujuan), totalHalaman());
+            if (baru === halaman) return;
+            halaman = baru;
+            terapkan(true);
+            wrap.closest('section')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+        };
+        grid?.classList.add('halaman-siap');
         terapkan();
-        tombol?.addEventListener('click', () => { tampil += ukuran(); terapkan(true); });
         let mobile = innerWidth <= 900;
         addEventListener('resize', () => {
             const kini = innerWidth <= 900;
-            if (kini !== mobile) { mobile = kini; tampil = Math.max(tampil, ukuran()); terapkan(); }
+            if (kini === mobile) return;
+            const pertama = (halaman - 1) * (mobile ? 4 : 8);
+            mobile = kini;
+            halaman = Math.floor(pertama / perHalaman()) + 1;
+            terapkan();
         });
     });
     // Label rating pada form ulasan mengikuti bintang terpilih.

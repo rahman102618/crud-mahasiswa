@@ -1104,19 +1104,61 @@ button, input, select, textarea { font: inherit; color: inherit; }
     border-radius: 14px; background: #fff; }
 .ulasan-kosong p { margin: 0; }
 
-/* Tema beranda per batch: awal 8 desktop / 4 mobile (grid 2 kolom), sisanya tombol muat lagi. */
-.daftar-tema-batch:not(.batch-siap) .katalog-kartu:nth-child(n+9) { display: none; }
-.tema-muat { display: grid; justify-items: center; gap: 10px; margin-top: 28px; }
-.tombol-muat-tema { min-width: min(280px, 100%); padding: 13px 26px; box-shadow: 0 12px 24px -12px rgba(31,74,44,.65); }
-.tombol-muat-tema .ikon { transform: rotate(90deg); }
-.tombol-muat-tema:hover .ikon { transform: rotate(90deg) translateX(2px); }
-.tombol-muat-tema [data-sisa-tema] { opacity: .85; font-weight: 600; font-size: .88em; }
-.tombol-muat-tema[hidden] { display: none; }
-.tema-muat-info { color: var(--abu); font-size: .86rem; margin: 0; }
+/* Tema beranda per halaman: 8 per halaman desktop, 4 mobile (grid 2 kolom). */
+.daftar-tema-halaman:not(.halaman-siap) .katalog-kartu:nth-child(n+9) { display: none; }
+.seksi-tema { scroll-margin-top: 84px; }
+.tema-halaman { display: grid; justify-items: center; gap: 10px; margin-top: 30px; }
+.halaman-tema { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 8px; max-width: 100%; }
+.halaman-tema[hidden] { display: none; }
+.halaman-tema-tombol { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 42px; height: 42px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--garis);
+    background: #fff; color: var(--tinta); font: 650 .92rem/1 var(--badan); cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s, transform .2s, box-shadow .2s; }
+.halaman-tema-tombol:hover:not(:disabled):not(.aktif) { border-color: var(--hijau); color: var(--hijau-tua); background: var(--daun); transform: translateY(-1px); }
+.halaman-tema-tombol.aktif { background: var(--hijau); border-color: var(--hijau); color: #fff;
+    box-shadow: 0 10px 20px -10px rgba(31,74,44,.7); cursor: default; }
+.halaman-tema-tombol:disabled { opacity: .38; cursor: default; }
+.halaman-tema-arah { padding: 0; font-size: 1.25rem; }
+.halaman-tema-titik { display: inline-flex; align-items: center; height: 42px; color: var(--abu); font-weight: 650; padding: 0 2px; user-select: none; }
+@media (max-width: 560px) {
+    .halaman-tema { gap: 4px; }
+    .halaman-tema-tombol { min-width: 34px; height: 38px; padding: 0 6px; }
+    .halaman-tema-titik { padding: 0; }
+}
 @media (max-width: 900px) {
-    .daftar-tema-batch:not(.batch-siap) .katalog-kartu:nth-child(n+5) { display: none; }
+    .daftar-tema-halaman:not(.halaman-siap) .katalog-kartu:nth-child(n+5) { display: none; }
     .ulasan-kartu > summary { width: 100%; justify-content: center; align-self: stretch; }
     .form-ulasan { padding: 16px 16px 58px; }
     .form-ulasan-hapus { right: 16px; bottom: 16px; }
     .pesanan-aksi .tombol { flex: 1 1 auto; }
 }
+
+/* Panel auth v3 pilihan user (14 Des): hanya Masuk/Lupa/Ganti no.1, flat simpel logo asli */
+.auth-sisi-v3{background:var(--hijau-gelap)}
+.auth-sisi-v3::after{display:none}
+.auth-sisi-v3 .auth-watermark{display:none}
+.auth-sisi-v3 .auth-logo{width:44px;animation:none;filter:brightness(1.25)}
+.auth-sisi-v3 .auth-sisi-teks{margin-top:-36px;padding-left:62px}
+.auth-sisi-v3 .label-kecil{letter-spacing:.28em;margin:10px 0 54px -62px;padding-left:62px}
+.auth-sisi-v3 .auth-kutip{font-size:clamp(2rem,3.4vw,3rem);max-width:12ch;margin-left:-62px}
+.auth-sisi-v3 .auth-sisi-sub{margin:18px 0 0 -62px;font-size:1.02rem;color:var(--daun);max-width:34ch}
+.auth-sisi-v3 .auth-isi-panel{margin-top:0}
+.auth-v3-ikon{position:absolute;right:56px;top:46%;transform:translateY(-50%);z-index:5}
+.auth-v3-ikon .ikon{width:104px;height:104px;stroke-width:1.4}
+.auth-v3-perisai .ikon{color:#cfdec9;fill:none}
+.auth-v3-gembok svg{width:104px;height:104px}
+@media(max-width:1200px){.auth-v3-ikon{right:32px}.auth-v3-ikon .ikon{width:76px;height:76px}}
+
+/* Panel Masuk simpel: logo + sapaan saja */
+.auth-sisi-masuk-simpel .auth-sisi-teks{margin-top:auto;margin-bottom:auto}
+.auth-sisi-masuk-simpel .auth-isi-panel{display:none}
+
+/* Panel auth simpel nomor 3 (14 Des) */
+.auth-sisi-simpel3{padding:44px 48px 44px;justify-content:flex-start}
+.auth-sisi-simpel3 .auth-logo{width:68px;position:relative;z-index:5}
+.auth-simpel3-nama{position:relative;z-index:5;margin:16px 0 0;font:700 .82rem/1 var(--badan);letter-spacing:.34em;color:var(--emas)}
+.auth-simpel3-tengah{position:relative;z-index:5;margin:auto 0;transform:translateY(-14.5vh)}
+.auth-simpel3-garis{display:block;width:70px;height:6px;background:var(--emas);margin-bottom:24px}
+.auth-sisi-simpel3 .auth-kutip{font-size:clamp(2.7rem,4.2vw,3.7rem);line-height:1.04;max-width:11ch}
+@media(prefers-reduced-motion:reduce){.auth-sisi-simpel3 .auth-logo{animation:none}}
+.auth-simpel3-copy{position:relative;z-index:5;margin:0;align-self:flex-start}

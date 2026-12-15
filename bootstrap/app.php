@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'customer' => \App\Http\Middleware\HanyaCustomer::class,
             'admin' => \App\Http\Middleware\HanyaAdmin::class,
         ]);
+        // Di belakang Cloudflare Tunnel: IP asli tamu ada di X-Forwarded-For dari
+        // cloudflared (127.0.0.1). Tanpa ini semua tamu terbaca 127.0.0.1 sehingga
+        // throttle tamu (masuk/daftar/RSVP) jadi satu ember global untuk semua orang.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1'], headers: Request::HEADER_X_FORWARDED_FOR);
         $middleware->web(append: [\App\Http\Middleware\HeaderKeamanan::class, \App\Http\Middleware\Aman::class]);
         $middleware->validateCsrfTokens(except: ['midtrans/notifikasi']);
         $middleware->redirectGuestsTo('/masuk');

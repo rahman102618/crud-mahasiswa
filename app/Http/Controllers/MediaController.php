@@ -29,7 +29,7 @@ class MediaController extends Controller
         catch (\Throwable $e) { Storage::disk('local')->delete($path); throw $e; }
         if ($lama) { FotoKompres::hapusThumbnail($lama); Storage::disk('local')->delete($lama); }
         $tujuan = route('editor',['pesanan'=>$pesanan,'tab'=>$jenis==='musik'?'musik':'foto']);
-        return $this->balas($request, $tujuan, 'File disimpan.', ['jenis'=>$jenis, 'thumb_url'=>$jenis==='musik' ? null : route('undangan.media',[$u,$jenis]).'?thumb=1']);
+        return $this->balas($request, $tujuan, 'File disimpan.', ['jenis'=>$jenis, 'thumb_url'=>$jenis==='musik' ? null : route('undangan.media',[$u,$jenis]).'?thumb=1&v='.substr(md5((string) $path),0,10)]);
     }
     public function destroy(Request $request, Pesanan $pesanan, string $jenis)
     {
@@ -52,7 +52,7 @@ class MediaController extends Controller
         if ($jenis !== 'musik' && $request->boolean('thumb')) {
             $thumb = FotoKompres::thumbnail($path);
             if ($thumb) {
-                return response()->file(Storage::disk('local')->path($thumb), ['Cache-Control'=>'private, max-age=86400']);
+                return response()->file(Storage::disk('local')->path($thumb), ['Cache-Control'=>'private, no-cache']);
             }
         }
         // BinaryFileResponse mendukung range request untuk pemutaran audio.

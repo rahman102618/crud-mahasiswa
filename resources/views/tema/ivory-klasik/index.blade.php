@@ -29,7 +29,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="nesa-k" content="{{ $kunciSesi }}">
     <link rel="icon" href="{{ asset('img/favicon.png') }}" type="image/png">
-    <script src="{{ asset('js/nesa.js') }}?v=20261207-9" defer></script>
+    <script src="{{ asset('js/nesa.js') }}?v=20261214-9" defer></script>
     <script>window.NESA_TANGGAL = '{{ $mulai->toIso8601String() }}';</script>
     <style>
     .bilah-contoh{position:fixed;inset:0 0 auto;z-index:3000;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px clamp(10px,3vw,22px);background:rgba(143,111,39,.92);color:#fff;font-size:.84rem;font-family:system-ui,sans-serif;backdrop-filter:blur(8px)}

@@ -32,5 +32,5 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/pengaturan', [Admin\PengaturanController::class, 'index'])->name('pengaturan');
     Route::put('/pengaturan/situs', [Admin\PengaturanController::class, 'situs'])->name('pengaturan.situs');
     Route::put('/pengaturan/profil', [Admin\PengaturanController::class, 'profil'])->name('pengaturan.profil');
-    Route::put('/pengaturan/sandi', [Admin\PengaturanController::class, 'sandi'])->middleware(['throttle:6,1'])->name('pengaturan.sandi');
+    Route::put('/pengaturan/sandi', [Admin\PengaturanController::class, 'sandi'])->middleware(['throttle:6,1,admin-sandi'])->name('pengaturan.sandi');
 });

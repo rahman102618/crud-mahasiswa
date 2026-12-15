@@ -101,7 +101,7 @@
     .event-card h3{font-size:clamp(29px,8.6vw,38px);overflow-wrap:break-word}
   </style>
   <script defer src="{{ asset('desain/enchanted-garden/asli/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
-  <script defer src="{{ asset('js/nesa.js') }}?v=20261207-9"></script>
+  <script defer src="{{ asset('js/nesa.js') }}?v=20261214-9"></script>
   <script>window.NESATECH_TEMA_CONFIG = @json($konfigJs);</script>
   <script defer src="{{ asset('desain/enchanted-garden/asli/js/main.js') }}?v=20261213-asli1"></script>
 </head>

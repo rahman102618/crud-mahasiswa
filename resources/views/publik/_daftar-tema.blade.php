@@ -1,13 +1,8 @@
 @php
-    $kategoriTema = $tema->pluck('kategori')->filter()->unique('id_kategori');
     $palet = ['sage' => ['#6f8f76', '#e7eee2'], 'navy' => ['#2c3e63', '#cdd8ec'], 'blush' => ['#b9787a', '#f5e0dc'], 'beige' => ['#a8885c', '#f1e8d8']];
 @endphp
-<div data-katalog @if($beranda ?? false) data-tema-batch @endif>
-    @unless($beranda ?? false)
-    <div class="filter-tema" aria-label="Kategori tema"><button type="button" class="aktif" aria-pressed="true" data-kategori="semua">Semua</button>
-    @foreach($kategoriTema as $k)<button type="button" aria-pressed="false" data-kategori="{{ $k->id_kategori }}">{{ $k->nama_kategori }}</button>@endforeach</div>
-    @endunless
-    <div class="daftar-tema katalog-grid @if($beranda ?? false) daftar-tema-batch @endif">
+<div data-katalog @if($beranda ?? false) data-tema-halaman @endif>
+    <div class="daftar-tema katalog-grid @if($beranda ?? false) daftar-tema-halaman @endif">
     @forelse($tema as $t)
         @php [$a, $b] = $palet[$t->warna] ?? $palet['sage']; @endphp
         <article class="katalog-kartu" data-jenis="{{ $t->id_kategori }}" data-reveal style="--wa:{{ $a }};--wb:{{ $b }};--i:{{ $loop->index % 4 }}">
@@ -40,10 +35,9 @@
     @empty <p>Belum ada tema.</p> @endforelse
     </div>
     @if($beranda ?? false)
-        <div class="tema-muat">
-            <button type="button" class="tombol tombol-muat-tema" data-muat-tema>Muat tema lagi <span data-sisa-tema></span> @ikon('panah')</button>
-            <p class="tema-muat-info" data-info-tema aria-live="polite"></p>
+        <div class="tema-halaman">
+            <nav class="halaman-tema" data-halaman-tema aria-label="Halaman pilihan tema"></nav>
         </div>
-        <noscript><style>.daftar-tema-batch .katalog-kartu{display:flex!important}.tema-muat{display:none}</style></noscript>
+        <noscript><style>.daftar-tema-halaman .katalog-kartu{display:flex!important}.tema-halaman{display:none}</style></noscript>
     @endif
 </div>

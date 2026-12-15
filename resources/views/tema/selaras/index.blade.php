@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ $aset('gaya.css') }}?v=20261207-2">
-    <script src="{{ asset('js/nesa.js') }}?v=20261207-9" defer></script>
+    <script src="{{ asset('js/nesa.js') }}?v=20261214-9" defer></script>
     <script src="{{ $aset('undangan.js') }}?v=20261207-2" defer></script>
 </head>
 <body class="mode-{{ $mode }} {{ $mini ? 'mini' : '' }}">

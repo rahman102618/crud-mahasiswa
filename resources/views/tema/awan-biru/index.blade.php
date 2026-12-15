@@ -74,7 +74,7 @@
 .nesa-amplop button{width:100%;padding:9px;border:0;border-radius:999px;background:#1269ab;color:#fff;font-weight:600}
 </style>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-salin]');if(!b)return;navigator.clipboard&&navigator.clipboard.writeText(b.dataset.salin);b.textContent='Tersalin';setTimeout(function(){b.textContent='Salin nomor'},2000)});</script>
-<script src="{{ asset('js/nesa.js') }}?v=20261207-9" defer></script>
+<script src="{{ asset('js/nesa.js') }}?v=20261214-9" defer></script>
 </head>
 
 <body class="locked mode-{{ $mode }} {{ $mini ? 'mini' : '' }}">

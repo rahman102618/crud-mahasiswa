@@ -69,7 +69,7 @@ class GaleriController extends Controller
         if ($request->boolean('thumb')) {
             $thumb = FotoKompres::thumbnail($foto->url_foto);
             if ($thumb) {
-                return response()->file(Storage::disk('local')->path($thumb), ['Cache-Control' => 'private, max-age=86400']);
+                return response()->file(Storage::disk('local')->path($thumb), ['Cache-Control' => 'private, no-cache']);
             }
         }
 

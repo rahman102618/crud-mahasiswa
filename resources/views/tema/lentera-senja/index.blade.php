@@ -33,7 +33,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="nesa-k" content="{{ $kunciSesi }}">
-    <script src="{{ asset('js/nesa.js') }}?v=20261207-9" defer></script>
+    <script src="{{ asset('js/nesa.js') }}?v=20261214-9" defer></script>
 <style>
 .bilah-contoh{position:fixed;inset:0 0 auto;z-index:9999;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px clamp(10px,3vw,22px);background:rgba(20,32,24,.92);color:#fff;font-size:.84rem;backdrop-filter:blur(8px);font-family:system-ui,sans-serif}
 .bilah-contoh a,.bilah-contoh button{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none}

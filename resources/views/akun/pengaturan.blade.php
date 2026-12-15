@@ -5,7 +5,7 @@
 
 <section class="panel form">
     <h2>Foto Profil</h2>
-    @if($user->foto_profil)<img class="foto-profil" src="{{ route('akun.avatar') }}" alt="Foto profil">@else<div class="foto-profil">{{ $user->inisial() }}</div>@endif
+    @if($user->foto_profil)<img class="foto-profil" src="{{ route('akun.avatar') }}?v={{ $user->updated_at?->timestamp }}" alt="Foto profil">@else<div class="foto-profil">{{ $user->inisial() }}</div>@endif
     <form method="post" enctype="multipart/form-data" action="{{ route('akun.avatar.simpan') }}" class="form-sebaris">@csrf<label class="pilih-file"><input type="file" name="foto" accept="image/jpeg,image/png,image/webp" aria-label="Foto profil" required data-pilih-file><span class="pilih-file-tombol">Pilih File</span><span class="pilih-file-nama" data-nama-file>Belum ada file dipilih</span></label><button class="tombol">Ganti Foto</button></form>
     @if($user->foto_profil)<form method="post" action="{{ route('akun.avatar.hapus') }}">@csrf @method('DELETE')<button class="tombol tombol-garis">Hapus Foto</button></form>@endif
 </section>

@@ -51,7 +51,7 @@
 .nesa-amplop input,.nesa-amplop select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid rgba(212,175,95,.5);border-radius:10px;background:rgba(255,255,255,.06);color:inherit}
 .nesa-amplop button{width:100%;padding:12px;border:1px solid #d4af5f;border-radius:999px;background:transparent;color:#f5e2a3;letter-spacing:2px;text-transform:uppercase;font-size:11px;cursor:pointer}
 </style>
-<script src="{{ asset('js/nesa.js') }}?v=20261207-9" defer></script>
+<script src="{{ asset('js/nesa.js') }}?v=20261214-9" defer></script>
 </head>
 <body class="locked mode-{{ $mode }} {{ $mini ? 'mini' : '' }}">
 @if($mode === 'contoh' && !$mini)
